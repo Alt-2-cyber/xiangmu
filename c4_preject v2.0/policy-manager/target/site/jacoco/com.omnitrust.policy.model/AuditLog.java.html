@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuditLog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">policy-manager</a> &gt; <a href="index.source.html" class="el_package">com.omnitrust.policy.model</a> &gt; <span class="el_source">AuditLog.java</span></div><h1>AuditLog.java</h1><pre class="source lang-java linenums">package com.omnitrust.policy.model;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
+
+/**
+ * 审计日志
+ */
+@Entity
+@Table(name = &quot;audit_logs&quot;)
+<span class="nc bnc" id="L17" title="All 118 branches missed.">@Data</span>
+<span class="nc bnc" id="L18" title="All 2 branches missed.">@Builder</span>
+<span class="nc" id="L19">@NoArgsConstructor</span>
+<span class="nc" id="L20">@AllArgsConstructor</span>
+public class AuditLog {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = &quot;id&quot;, updatable = false, nullable = false)
+<span class="nc" id="L26">    private String id;</span>
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;action&quot;, nullable = false)
+<span class="nc" id="L30">    private AuditAction action;</span>
+
+    @Column(name = &quot;policy_id&quot;)
+<span class="nc" id="L33">    private String policyId;</span>
+
+    @Column(name = &quot;policy_name&quot;)
+<span class="nc" id="L36">    private String policyName;</span>
+
+    @Column(name = &quot;user_id&quot;, nullable = false)
+<span class="nc" id="L39">    private String userId;</span>
+
+    @Column(name = &quot;user_name&quot;)
+<span class="nc" id="L42">    private String userName;</span>
+
+    @Column(name = &quot;old_value&quot;, columnDefinition = &quot;TEXT&quot;)
+<span class="nc" id="L45">    private String oldValue;</span>
+
+    @Column(name = &quot;new_value&quot;, columnDefinition = &quot;TEXT&quot;)
+<span class="nc" id="L48">    private String newValue;</span>
+
+    @Column(name = &quot;description&quot;)
+<span class="nc" id="L51">    private String description;</span>
+
+    @Column(name = &quot;ip_address&quot;)
+<span class="nc" id="L54">    private String ipAddress;</span>
+
+    @Column(name = &quot;user_agent&quot;)
+<span class="nc" id="L57">    private String userAgent;</span>
+
+    @CreationTimestamp
+    @Column(name = &quot;created_at&quot;, updatable = false)
+<span class="nc" id="L61">    private LocalDateTime createdAt;</span>
+
+    @Column(name = &quot;blockchain_tx_hash&quot;)
+<span class="nc" id="L64">    private String blockchainTxHash;</span>
+
+    @Column(name = &quot;blockchain_status&quot;)
+    @Builder.Default
+<span class="nc" id="L68">    private BlockchainStatus blockchainStatus = BlockchainStatus.PENDING;</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

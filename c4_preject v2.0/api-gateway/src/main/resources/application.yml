@@ -1,0 +1,122 @@
+spring:
+  application:
+    name: api-gateway
+
+  # Redis 配置
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 5000ms
+
+  # Cloud Gateway 配置
+  cloud:
+    gateway:
+      # 路由配置
+      routes:
+        # Data Collector Service
+        - id: data-collector
+          uri: lb://data-collector
+          predicates:
+            - Path=/api/v1/collect/**
+          filters:
+            - StripPrefix=0
+
+        # AI Inference Service
+        - id: ai-inference
+          uri: lb://ai-inference
+          predicates:
+            - Path=/api/v1/inference/**
+          filters:
+            - StripPrefix=0
+
+        # Policy Manager Service
+        - id: policy-manager
+          uri: lb://policy-manager
+          predicates:
+            - Path=/api/v1/policies/**,/api/v1/decisions/**
+          filters:
+            - StripPrefix=0
+
+        # Blockchain Service
+        - id: blockchain-service
+          uri: lb://blockchain-service
+          predicates:
+            - Path=/api/v1/evidence/**,/api/v1/transactions/**,/api/v1/audit/**
+          filters:
+            - StripPrefix=0
+
+        # Alert Service
+        - id: alert-service
+          uri: lb://alert-service
+          predicates:
+            - Path=/api/v1/alerts/**,/ws/alerts/**
+          filters:
+            - StripPrefix=0
+
+      # 全局过滤器
+      default-filters:
+        - name: Retry
+          args:
+            retries: 3
+            statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+            methods: GET
+            backoff:
+              first: 100ms
+              max: 500ms
+              factor: 2
+
+      # 跨域配置
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowed-methods: "*"
+            allowed-headers: "*"
+            allow-credentials: true
+            max-age: 3600
+
+# JWT 配置
+jwt:
+  enabled: ${JWT_ENABLED:true}
+  # Secret Key 用于签名和验证 JWT token
+  # 生产环境必须使用环境变量 JWT_SECRET 设置，不要在配置文件中硬编码
+  # 要求：至少 256 位（32 字节），建议使用随机生成的强密钥
+  # 生成方法：openssl rand -base64 32 或 UUID.randomUUID().toString()
+  secret: ${JWT_SECRET:omnitrust-default-secret-key-please-change-in-production-environment-256bits}
+
+# 限流配置
+rate-limit:
+  enabled: ${RATE_LIMIT_ENABLED:true}
+  requests-per-second: ${RATE_LIMIT_RPS:100}
+  burst-capacity: ${RATE_LIMIT_BURST:200}
+
+# 服务配置
+server:
+  port: ${SERVER_PORT:8080}
+
+# Actuator 配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,gateway
+  endpoint:
+    gateway:
+      enabled: true
+  health:
+    redis:
+      enabled: false
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud.gateway: DEBUG
+    com.omnitrust: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# 负载均衡配置（服务发现）
+# 如果使用 Eureka 或 Nacos，取消注释
+# spring.cloud.discovery.enabled: true

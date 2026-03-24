@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PolicyController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">policy-manager</a> &gt; <a href="index.source.html" class="el_package">com.omnitrust.policy.controller</a> &gt; <span class="el_source">PolicyController.java</span></div><h1>PolicyController.java</h1><pre class="source lang-java linenums">package com.omnitrust.policy.controller;
+
+import com.omnitrust.policy.model.*;
+import com.omnitrust.policy.opa.OPAService;
+import com.omnitrust.policy.service.PolicyService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 策略管理 Controller
+ */
+@RestController
+@RequestMapping(&quot;/api/v1/policies&quot;)
+@Tag(name = &quot;Policy&quot;, description = &quot;策略管理接口&quot;)
+<span class="nc" id="L26">@Slf4j</span>
+<span class="nc" id="L27">@RequiredArgsConstructor</span>
+public class PolicyController {
+
+    private final PolicyService policyService;
+    private final OPAService opaService;
+
+    /**
+     * 查询所有策略
+     */
+    @GetMapping
+    @Operation(summary = &quot;查询所有策略&quot;, description = &quot;获取所有策略列表&quot;)
+    public ResponseEntity&lt;List&lt;Policy&gt;&gt; getAllPolicies() {
+<span class="nc" id="L39">        List&lt;Policy&gt; policies = policyService.findAll();</span>
+<span class="nc" id="L40">        return ResponseEntity.ok(policies);</span>
+    }
+
+    /**
+     * 分页查询策略
+     */
+    @GetMapping(&quot;/page&quot;)
+    @Operation(summary = &quot;分页查询策略&quot;)
+    public ResponseEntity&lt;Page&lt;Policy&gt;&gt; getPoliciesPage(
+            @RequestParam(defaultValue = &quot;0&quot;) int page,
+            @RequestParam(defaultValue = &quot;20&quot;) int size) {
+<span class="nc" id="L51">        Pageable pageable = PageRequest.of(page, size);</span>
+<span class="nc" id="L52">        Page&lt;Policy&gt; policies = policyService.findAll(pageable);</span>
+<span class="nc" id="L53">        return ResponseEntity.ok(policies);</span>
+    }
+
+    /**
+     * 按 ID 查询策略
+     */
+    @GetMapping(&quot;/{id}&quot;)
+    @Operation(summary = &quot;按 ID 查询策略&quot;)
+    public ResponseEntity&lt;Policy&gt; getPolicyById(@PathVariable String id) {
+<span class="nc" id="L62">        return policyService.findById(id)</span>
+<span class="nc" id="L63">                .map(ResponseEntity::ok)</span>
+<span class="nc" id="L64">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    /**
+     * 按类型查询策略
+     */
+    @GetMapping(&quot;/type/{type}&quot;)
+    @Operation(summary = &quot;按类型查询策略&quot;)
+    public ResponseEntity&lt;List&lt;Policy&gt;&gt; getPoliciesByType(@PathVariable PolicyType type) {
+<span class="nc" id="L73">        List&lt;Policy&gt; policies = policyService.findByType(type);</span>
+<span class="nc" id="L74">        return ResponseEntity.ok(policies);</span>
+    }
+
+    /**
+     * 创建策略
+     */
+    @PostMapping
+    @Operation(summary = &quot;创建策略&quot;, description = &quot;创建新策略并同步到 OPA&quot;)
+    public ResponseEntity&lt;Policy&gt; createPolicy(
+            @Valid @RequestBody Policy policy,
+            @RequestHeader(value = &quot;X-User-Id&quot;, defaultValue = &quot;system&quot;) String userId) {
+<span class="nc" id="L85">        log.info(&quot;Creating policy: name={}, type={}&quot;, policy.getName(), policy.getType());</span>
+
+<span class="nc" id="L87">        Policy created = policyService.create(policy, userId);</span>
+
+        // 同步到 OPA
+<span class="nc" id="L90">        boolean synced = opaService.syncPolicy(created);</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        if (!synced) {</span>
+<span class="nc" id="L92">            log.warn(&quot;Failed to sync policy to OPA: id={}&quot;, created.getId());</span>
+        }
+
+<span class="nc" id="L95">        return ResponseEntity.status(HttpStatus.CREATED).body(created);</span>
+    }
+
+    /**
+     * 更新策略
+     */
+    @PutMapping(&quot;/{id}&quot;)
+    @Operation(summary = &quot;更新策略&quot;)
+    public ResponseEntity&lt;Policy&gt; updatePolicy(
+            @PathVariable String id,
+            @Valid @RequestBody Policy policy,
+            @RequestHeader(value = &quot;X-User-Id&quot;, defaultValue = &quot;system&quot;) String userId) {
+<span class="nc" id="L107">        log.info(&quot;Updating policy: id={}&quot;, id);</span>
+
+<span class="nc" id="L109">        Policy updated = policyService.update(id, policy, userId);</span>
+
+        // 同步到 OPA
+<span class="nc" id="L112">        opaService.syncPolicy(updated);</span>
+
+<span class="nc" id="L114">        return ResponseEntity.ok(updated);</span>
+    }
+
+    /**
+     * 删除策略
+     */
+    @DeleteMapping(&quot;/{id}&quot;)
+    @Operation(summary = &quot;删除策略&quot;)
+    public ResponseEntity&lt;Void&gt; deletePolicy(
+            @PathVariable String id,
+            @RequestHeader(value = &quot;X-User-Id&quot;, defaultValue = &quot;system&quot;) String userId) {
+<span class="nc" id="L125">        log.info(&quot;Deleting policy: id={}&quot;, id);</span>
+
+        // 从 OPA 删除
+<span class="nc" id="L128">        opaService.deletePolicy(id);</span>
+
+        // 从数据库删除
+<span class="nc" id="L131">        policyService.delete(id, userId);</span>
+
+<span class="nc" id="L133">        return ResponseEntity.noContent().build();</span>
+    }
+
+    /**
+     * 启用策略
+     */
+    @PostMapping(&quot;/{id}/enable&quot;)
+    @Operation(summary = &quot;启用策略&quot;)
+    public ResponseEntity&lt;Policy&gt; enablePolicy(
+            @PathVariable String id,
+            @RequestHeader(value = &quot;X-User-Id&quot;, defaultValue = &quot;system&quot;) String userId) {
+<span class="nc" id="L144">        log.info(&quot;Enabling policy: id={}&quot;, id);</span>
+
+<span class="nc" id="L146">        Policy policy = policyService.enable(id, userId);</span>
+
+        // 同步到 OPA
+<span class="nc" id="L149">        opaService.syncPolicy(policy);</span>
+
+<span class="nc" id="L151">        return ResponseEntity.ok(policy);</span>
+    }
+
+    /**
+     * 禁用策略
+     */
+    @PostMapping(&quot;/{id}/disable&quot;)
+    @Operation(summary = &quot;禁用策略&quot;)
+    public ResponseEntity&lt;Policy&gt; disablePolicy(
+            @PathVariable String id,
+            @RequestHeader(value = &quot;X-User-Id&quot;, defaultValue = &quot;system&quot;) String userId) {
+<span class="nc" id="L162">        log.info(&quot;Disabling policy: id={}&quot;, id);</span>
+
+<span class="nc" id="L164">        Policy policy = policyService.disable(id, userId);</span>
+
+        // 从 OPA 删除
+<span class="nc" id="L167">        opaService.deletePolicy(id);</span>
+
+<span class="nc" id="L169">        return ResponseEntity.ok(policy);</span>
+    }
+
+    /**
+     * 回滚策略
+     */
+    @PostMapping(&quot;/{id}/rollback/{version}&quot;)
+    @Operation(summary = &quot;回滚策略到指定版本&quot;)
+    public ResponseEntity&lt;Policy&gt; rollbackPolicy(
+            @PathVariable String id,
+            @PathVariable Integer version,
+            @RequestHeader(value = &quot;X-User-Id&quot;, defaultValue = &quot;system&quot;) String userId) {
+<span class="nc" id="L181">        log.info(&quot;Rolling back policy: id={}, to version={}&quot;, id, version);</span>
+
+<span class="nc" id="L183">        Policy policy = policyService.rollback(id, version, userId);</span>
+
+        // 同步到 OPA
+<span class="nc" id="L186">        opaService.syncPolicy(policy);</span>
+
+<span class="nc" id="L188">        return ResponseEntity.ok(policy);</span>
+    }
+
+    /**
+     * 查询版本历史
+     */
+    @GetMapping(&quot;/{id}/versions&quot;)
+    @Operation(summary = &quot;查询策略版本历史&quot;)
+    public ResponseEntity&lt;List&lt;PolicyVersion&gt;&gt; getVersionHistory(@PathVariable String id) {
+<span class="nc" id="L197">        List&lt;PolicyVersion&gt; versions = policyService.getVersionHistory(id);</span>
+<span class="nc" id="L198">        return ResponseEntity.ok(versions);</span>
+    }
+
+    /**
+     * 同步策略到 OPA
+     */
+    @PostMapping(&quot;/{id}/sync&quot;)
+    @Operation(summary = &quot;手动同步策略到 OPA&quot;)
+    public ResponseEntity&lt;Void&gt; syncPolicy(@PathVariable String id) {
+<span class="nc" id="L207">        var policyOpt = policyService.findById(id);</span>
+<span class="nc bnc" id="L208" title="All 2 branches missed.">        if (policyOpt.isEmpty()) {</span>
+<span class="nc" id="L209">            return ResponseEntity.notFound().build();</span>
+        }
+        
+<span class="nc" id="L212">        Policy policy = policyOpt.get();</span>
+<span class="nc" id="L213">        boolean synced = opaService.syncPolicy(policy);</span>
+        
+<span class="nc bnc" id="L215" title="All 2 branches missed.">        if (synced) {</span>
+<span class="nc" id="L216">            return ResponseEntity.ok().build();</span>
+        } else {
+<span class="nc" id="L218">            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();</span>
+        }
+    }
+
+    /**
+     * 同步所有启用的策略到 OPA
+     */
+    @PostMapping(&quot;/sync-all&quot;)
+    @Operation(summary = &quot;同步所有启用的策略到 OPA&quot;)
+    public ResponseEntity&lt;Void&gt; syncAllPolicies() {
+<span class="nc" id="L228">        List&lt;Policy&gt; policies = policyService.findEnabledPolicies();</span>
+<span class="nc" id="L229">        opaService.syncPolicies(policies);</span>
+<span class="nc" id="L230">        return ResponseEntity.ok().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,147 @@
+2026-03-23 14:36:52.953 [main] INFO  c.o.c.controller.HealthCheckTest - Starting HealthCheckTest using Java 23.0.2 with PID 29688 (started by q4984 in D:\table\c4_preject\data-collector)
+2026-03-23 14:36:52.953 [main] DEBUG c.o.c.controller.HealthCheckTest - Running with Spring Boot v3.2.3, Spring v6.1.4
+2026-03-23 14:36:52.955 [main] INFO  c.o.c.controller.HealthCheckTest - No active profile set, falling back to 1 default profile: "default"
+2026-03-23 14:36:54.608 [main] INFO  c.o.collector.config.GrpcConfig - gRPC Server configured on port: 9090
+2026-03-23 14:36:54.621 [main] INFO  c.o.c.config.ReactiveKafkaConfig - Reactive Kafka Producer initialized with bootstrap servers: localhost:9092
+2026-03-23 14:36:55.748 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-03-23 14:36:56.149 [main] INFO  n.d.b.g.s.a.GrpcServerFactoryAutoConfiguration - Detected grpc-netty-shaded: Creating ShadedNettyGrpcServerFactory
+2026-03-23 14:36:56.697 [main] INFO  o.s.b.w.e.netty.NettyWebServer - Netty started on port 3802
+2026-03-23 14:36:56.756 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: com.omnitrust.collector.DataService, bean: dataServiceGrpcImpl, class: com.omnitrust.collector.service.grpc.DataServiceGrpcImpl
+2026-03-23 14:36:56.756 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.health.v1.Health, bean: grpcHealthService, class: io.grpc.protobuf.services.HealthServiceImpl
+2026-03-23 14:36:56.756 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.reflection.v1alpha.ServerReflection, bean: protoReflectionService, class: io.grpc.protobuf.services.ProtoReflectionService
+2026-03-23 14:36:56.884 [main] INFO  n.d.b.g.s.s.GrpcServerLifecycle - gRPC Server started, listening on address: 0.0.0.0, port: 9090
+2026-03-23 14:36:56.895 [main] INFO  c.o.c.controller.HealthCheckTest - Started HealthCheckTest in 4.336 seconds (process running for 5.452)
+2026-03-23 14:36:57.726 [SpringApplicationShutdownHook] INFO  n.d.b.g.s.s.GrpcServerLifecycle - Completed gRPC server shutdown
+2026-03-23 14:43:15.866 [main] INFO  c.o.c.controller.HealthCheckTest - Starting HealthCheckTest using Java 23.0.2 with PID 16096 (started by q4984 in D:\table\c4_preject\data-collector)
+2026-03-23 14:43:15.867 [main] DEBUG c.o.c.controller.HealthCheckTest - Running with Spring Boot v3.2.3, Spring v6.1.4
+2026-03-23 14:43:15.869 [main] INFO  c.o.c.controller.HealthCheckTest - No active profile set, falling back to 1 default profile: "default"
+2026-03-23 14:43:17.339 [main] INFO  c.o.collector.config.GrpcConfig - gRPC Server configured on port: 9090
+2026-03-23 14:43:17.357 [main] INFO  c.o.c.config.ReactiveKafkaConfig - Reactive Kafka Producer initialized with bootstrap servers: localhost:9092
+2026-03-23 14:43:18.348 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-03-23 14:43:18.751 [main] INFO  n.d.b.g.s.a.GrpcServerFactoryAutoConfiguration - Detected grpc-netty-shaded: Creating ShadedNettyGrpcServerFactory
+2026-03-23 14:43:19.444 [main] INFO  o.s.b.w.e.netty.NettyWebServer - Netty started on port 4112
+2026-03-23 14:43:19.540 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: com.omnitrust.collector.DataService, bean: dataServiceGrpcImpl, class: com.omnitrust.collector.service.grpc.DataServiceGrpcImpl
+2026-03-23 14:43:19.541 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.health.v1.Health, bean: grpcHealthService, class: io.grpc.protobuf.services.HealthServiceImpl
+2026-03-23 14:43:19.541 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.reflection.v1alpha.ServerReflection, bean: protoReflectionService, class: io.grpc.protobuf.services.ProtoReflectionService
+2026-03-23 14:43:19.681 [main] INFO  n.d.b.g.s.s.GrpcServerLifecycle - gRPC Server started, listening on address: 0.0.0.0, port: 9090
+2026-03-23 14:43:19.698 [main] INFO  c.o.c.controller.HealthCheckTest - Started HealthCheckTest in 4.281 seconds (process running for 5.472)
+2026-03-23 14:43:20.497 [SpringApplicationShutdownHook] INFO  n.d.b.g.s.s.GrpcServerLifecycle - Completed gRPC server shutdown
+2026-03-23 14:57:16.078 [main] INFO  c.o.c.controller.HealthCheckTest - Starting HealthCheckTest using Java 17.0.8 with PID 6656 (started by q4984 in D:\table\c4_preject\data-collector)
+2026-03-23 14:57:16.080 [main] DEBUG c.o.c.controller.HealthCheckTest - Running with Spring Boot v3.2.3, Spring v6.1.4
+2026-03-23 14:57:16.081 [main] INFO  c.o.c.controller.HealthCheckTest - No active profile set, falling back to 1 default profile: "default"
+2026-03-23 14:57:18.281 [main] INFO  c.o.collector.config.GrpcConfig - gRPC Server configured on port: 9090
+2026-03-23 14:57:18.293 [main] INFO  c.o.c.config.ReactiveKafkaConfig - Reactive Kafka Producer initialized with bootstrap servers: localhost:9092
+2026-03-23 14:57:19.553 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-03-23 14:57:20.302 [main] INFO  n.d.b.g.s.a.GrpcServerFactoryAutoConfiguration - Detected grpc-netty-shaded: Creating ShadedNettyGrpcServerFactory
+2026-03-23 14:57:21.284 [main] INFO  o.s.b.w.e.netty.NettyWebServer - Netty started on port 1937
+2026-03-23 14:57:21.369 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: com.omnitrust.collector.DataService, bean: dataServiceGrpcImpl, class: com.omnitrust.collector.service.grpc.DataServiceGrpcImpl
+2026-03-23 14:57:21.369 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.health.v1.Health, bean: grpcHealthService, class: io.grpc.protobuf.services.HealthServiceImpl
+2026-03-23 14:57:21.369 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.reflection.v1alpha.ServerReflection, bean: protoReflectionService, class: io.grpc.protobuf.services.ProtoReflectionService
+2026-03-23 14:57:21.556 [main] INFO  n.d.b.g.s.s.GrpcServerLifecycle - gRPC Server started, listening on address: 0.0.0.0, port: 9090
+2026-03-23 14:57:21.569 [main] INFO  c.o.c.controller.HealthCheckTest - Started HealthCheckTest in 5.946 seconds (process running for 7.724)
+2026-03-23 14:57:22.922 [main] DEBUG c.o.collector.service.DataNormalizer - Normalized event: eventId=e22b2733-28ac-4f1f-b612-30d1983d079c, uri=/api/login, sourceIp=192.168.1.100
+2026-03-23 14:57:22.931 [main] DEBUG c.o.collector.service.DataNormalizer - Normalized event: eventId=6ac18b48-37c5-4c68-abd2-915925092798, uri=/api/data, sourceIp=192.168.1.100
+2026-03-23 14:57:22.935 [main] DEBUG c.o.collector.service.DataNormalizer - Normalized event: eventId=b0b230ee-206d-4ffe-9ce9-e45a6965693b, uri=/api/login, sourceIp=192.168.1.100
+2026-03-23 14:57:22.939 [main] DEBUG c.o.collector.service.DataNormalizer - Normalized event: eventId=19bedc9a-bec5-4b2f-9fe4-5ff9ef7bcf2f, uri=/api/users?id=1, sourceIp=192.168.1.100
+2026-03-23 14:57:22.943 [main] DEBUG c.o.collector.service.DataNormalizer - Normalized event: eventId=e72de2a0-8d5b-481d-92c5-c7006c4a3d98, uri=/api/test, sourceIp=192.168.1.100
+2026-03-23 14:57:22.943 [main] DEBUG c.o.collector.service.DataNormalizer - Normalized event: eventId=528b1e9a-8754-42d4-ad9f-9b86ef946564, uri=/api/test, sourceIp=192.168.1.100
+2026-03-23 14:57:23.239 [main] DEBUG c.o.c.s.grpc.DataServiceGrpcImpl - Received collect request: sourceType=SOURCE_TYPE_SIDECAR, sourceId=sidecar-001
+2026-03-23 14:57:23.270 [main] ERROR c.o.c.s.grpc.DataServiceGrpcImpl - Failed to process collect request: Kafka connection failed
+2026-03-23 14:57:23.317 [main] DEBUG c.o.c.s.grpc.DataServiceGrpcImpl - Received collect request: sourceType=SOURCE_TYPE_SIDECAR, sourceId=sidecar-001
+2026-03-23 14:57:23.319 [main] ERROR c.o.c.s.grpc.DataServiceGrpcImpl - Error processing collect request: Normalization failed
+java.lang.RuntimeException: Normalization failed
+	at com.omnitrust.collector.service.DataNormalizer.normalize(DataNormalizer.java:43)
+	at com.omnitrust.collector.service.grpc.DataServiceGrpcImpl.collect(DataServiceGrpcImpl.java:39)
+	at com.omnitrust.collector.service.grpc.DataServiceGrpcImplTest.testNormalizeException(DataServiceGrpcImplTest.java:125)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+2026-03-23 14:57:23.357 [main] DEBUG c.o.c.s.grpc.DataServiceGrpcImpl - Received collect request: sourceType=SOURCE_TYPE_SIDECAR, sourceId=sidecar-001
+2026-03-23 14:57:23.402 [main] DEBUG c.o.c.s.grpc.DataServiceGrpcImpl - Received collect request: sourceType=SOURCE_TYPE_SIDECAR, sourceId=sidecar-001
+2026-03-23 14:57:23.674 [main] DEBUG c.o.c.service.KafkaProducerService - Event sent successfully: eventId=8db4c7ec-5d2b-44cb-96fd-da89d2ddbf88, partition=0, offset=0
+2026-03-23 14:57:23.684 [main] DEBUG c.o.c.service.KafkaProducerService - Event sent successfully: eventId=f80128e8-808b-4ef6-8267-f5c9c1f8bc63, partition=0, offset=0
+2026-03-23 14:57:23.695 [main] DEBUG c.o.c.service.KafkaProducerService - Event sent successfully: eventId=25375079-16f9-4eda-a8e0-7e41c10434c1, partition=0, offset=0
+2026-03-23 14:57:23.727 [main] ERROR c.o.c.service.KafkaProducerService - Failed to send event: eventId=a8db24c3-3598-495e-a6df-7c8c4df34bb1, error=Kafka connection failed
+2026-03-23 14:57:23.834 [SpringApplicationShutdownHook] INFO  n.d.b.g.s.s.GrpcServerLifecycle - Completed gRPC server shutdown
+2026-03-23 14:59:19.420 [main] INFO  c.o.c.controller.HealthCheckTest - Starting HealthCheckTest using Java 23.0.2 with PID 3428 (started by q4984 in D:\table\c4_preject\data-collector)
+2026-03-23 14:59:19.422 [main] DEBUG c.o.c.controller.HealthCheckTest - Running with Spring Boot v3.2.3, Spring v6.1.4
+2026-03-23 14:59:19.422 [main] INFO  c.o.c.controller.HealthCheckTest - No active profile set, falling back to 1 default profile: "default"
+2026-03-23 14:59:21.061 [main] INFO  c.o.collector.config.GrpcConfig - gRPC Server configured on port: 9090
+2026-03-23 14:59:21.078 [main] INFO  c.o.c.config.ReactiveKafkaConfig - Reactive Kafka Producer initialized with bootstrap servers: localhost:9092
+2026-03-23 14:59:22.403 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-03-23 14:59:22.750 [main] INFO  n.d.b.g.s.a.GrpcServerFactoryAutoConfiguration - Detected grpc-netty-shaded: Creating ShadedNettyGrpcServerFactory
+2026-03-23 14:59:23.268 [main] INFO  o.s.b.w.e.netty.NettyWebServer - Netty started on port 2030
+2026-03-23 14:59:23.347 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: com.omnitrust.collector.DataService, bean: dataServiceGrpcImpl, class: com.omnitrust.collector.service.grpc.DataServiceGrpcImpl
+2026-03-23 14:59:23.348 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.health.v1.Health, bean: grpcHealthService, class: io.grpc.protobuf.services.HealthServiceImpl
+2026-03-23 14:59:23.348 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.reflection.v1alpha.ServerReflection, bean: protoReflectionService, class: io.grpc.protobuf.services.ProtoReflectionService
+2026-03-23 14:59:23.463 [main] INFO  n.d.b.g.s.s.GrpcServerLifecycle - gRPC Server started, listening on address: 0.0.0.0, port: 9090
+2026-03-23 14:59:23.478 [main] INFO  c.o.c.controller.HealthCheckTest - Started HealthCheckTest in 4.475 seconds (process running for 5.792)
+2026-03-23 14:59:24.205 [SpringApplicationShutdownHook] INFO  n.d.b.g.s.s.GrpcServerLifecycle - Completed gRPC server shutdown

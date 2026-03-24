@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PolicyService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">policy-manager</a> &gt; <a href="index.source.html" class="el_package">com.omnitrust.policy.service</a> &gt; <span class="el_source">PolicyService.java</span></div><h1>PolicyService.java</h1><pre class="source lang-java linenums">package com.omnitrust.policy.service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.omnitrust.policy.model.*;
+import com.omnitrust.policy.repository.AuditLogRepository;
+import com.omnitrust.policy.repository.PolicyRepository;
+import com.omnitrust.policy.repository.PolicyVersionRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.MessageDigest;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 策略管理服务
+ */
+@Service
+<span class="fc" id="L26">@Slf4j</span>
+<span class="fc" id="L27">@RequiredArgsConstructor</span>
+public class PolicyService {
+
+    private final PolicyRepository policyRepository;
+    private final PolicyVersionRepository policyVersionRepository;
+    private final AuditLogRepository auditLogRepository;
+    private final AuditService auditService;
+    private final ObjectMapper objectMapper;
+
+    /**
+     * 查询所有策略
+     */
+    public List&lt;Policy&gt; findAll() {
+<span class="nc" id="L40">        return policyRepository.findAll();</span>
+    }
+
+    /**
+     * 分页查询
+     */
+    public Page&lt;Policy&gt; findAll(Pageable pageable) {
+<span class="nc" id="L47">        return policyRepository.findAll(pageable);</span>
+    }
+
+    /**
+     * 按 ID 查询
+     */
+    @Cacheable(value = &quot;policies&quot;, key = &quot;#id&quot;)
+    public Optional&lt;Policy&gt; findById(String id) {
+<span class="fc" id="L55">        return policyRepository.findById(id);</span>
+    }
+
+    /**
+     * 按名称查询
+     */
+    public Optional&lt;Policy&gt; findByName(String name) {
+<span class="nc" id="L62">        return policyRepository.findByName(name);</span>
+    }
+
+    /**
+     * 按类型查询
+     */
+    public List&lt;Policy&gt; findByType(PolicyType type) {
+<span class="nc" id="L69">        return policyRepository.findByType(type);</span>
+    }
+
+    /**
+     * 查询启用的策略
+     */
+    @Cacheable(value = &quot;enabled-policies&quot;)
+    public List&lt;Policy&gt; findEnabledPolicies() {
+<span class="nc" id="L77">        return policyRepository.findEnabledPoliciesOrderByPriority(PolicyStatus.ENABLED);</span>
+    }
+
+    /**
+     * 创建策略
+     */
+    @Transactional
+    @CacheEvict(value = &quot;enabled-policies&quot;, allEntries = true)
+    public Policy create(Policy policy, String userId) {
+        // 设置创建者
+<span class="fc" id="L87">        policy.setCreatedBy(userId);</span>
+<span class="fc" id="L88">        policy.setVersion(1);</span>
+<span class="fc" id="L89">        policy.setStatus(PolicyStatus.ENABLED);</span>
+
+        // 保存策略
+<span class="fc" id="L92">        Policy saved = policyRepository.save(policy);</span>
+
+        // 保存版本历史
+<span class="fc" id="L95">        saveVersion(saved, &quot;Initial version&quot;, userId);</span>
+
+        // 记录审计日志
+<span class="fc" id="L98">        auditService.log(AuditAction.CREATE, saved, null, userId);</span>
+
+<span class="fc" id="L100">        log.info(&quot;Policy created: id={}, name={}, type={}&quot;, </span>
+<span class="fc" id="L101">                saved.getId(), saved.getName(), saved.getType());</span>
+
+<span class="fc" id="L103">        return saved;</span>
+    }
+
+    /**
+     * 更新策略
+     */
+    @Transactional
+    @CacheEvict(value = {&quot;policies&quot;, &quot;enabled-policies&quot;}, allEntries = true)
+    public Policy update(String id, Policy updated, String userId) {
+<span class="fc" id="L112">        Policy existing = policyRepository.findById(id)</span>
+<span class="pc" id="L113">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Policy not found: &quot; + id));</span>
+
+        // 保存旧值用于审计
+<span class="fc" id="L116">        String oldValue = toJson(existing);</span>
+
+        // 更新字段
+<span class="fc" id="L119">        existing.setName(updated.getName());</span>
+<span class="fc" id="L120">        existing.setDescription(updated.getDescription());</span>
+<span class="fc" id="L121">        existing.setContent(updated.getContent());</span>
+<span class="fc" id="L122">        existing.setPriority(updated.getPriority());</span>
+<span class="fc" id="L123">        existing.setTags(updated.getTags());</span>
+<span class="fc" id="L124">        existing.setMetadata(updated.getMetadata());</span>
+<span class="fc" id="L125">        existing.setUpdatedBy(userId);</span>
+<span class="fc" id="L126">        existing.setVersion(existing.getVersion() + 1);</span>
+
+        // 保存
+<span class="fc" id="L129">        Policy saved = policyRepository.save(existing);</span>
+
+        // 保存版本历史
+<span class="fc" id="L132">        saveVersion(saved, &quot;Update&quot;, userId);</span>
+
+        // 记录审计日志
+<span class="fc" id="L135">        auditService.log(AuditAction.UPDATE, saved, oldValue, userId);</span>
+
+<span class="fc" id="L137">        log.info(&quot;Policy updated: id={}, version={}&quot;, saved.getId(), saved.getVersion());</span>
+
+<span class="fc" id="L139">        return saved;</span>
+    }
+
+    /**
+     * 删除策略
+     */
+    @Transactional
+    @CacheEvict(value = {&quot;policies&quot;, &quot;enabled-policies&quot;}, allEntries = true)
+    public void delete(String id, String userId) {
+<span class="fc" id="L148">        Policy policy = policyRepository.findById(id)</span>
+<span class="pc" id="L149">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Policy not found: &quot; + id));</span>
+
+        // 记录审计日志
+<span class="fc" id="L152">        auditService.log(AuditAction.DELETE, policy, null, userId);</span>
+
+        // 删除
+<span class="fc" id="L155">        policyRepository.delete(policy);</span>
+
+<span class="fc" id="L157">        log.info(&quot;Policy deleted: id={}, name={}&quot;, id, policy.getName());</span>
+<span class="fc" id="L158">    }</span>
+
+    /**
+     * 启用策略
+     */
+    @Transactional
+    @CacheEvict(value = {&quot;policies&quot;, &quot;enabled-policies&quot;}, allEntries = true)
+    public Policy enable(String id, String userId) {
+<span class="fc" id="L166">        Policy policy = policyRepository.findById(id)</span>
+<span class="pc" id="L167">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Policy not found: &quot; + id));</span>
+
+<span class="fc" id="L169">        policy.setStatus(PolicyStatus.ENABLED);</span>
+<span class="fc" id="L170">        policy.setUpdatedBy(userId);</span>
+
+<span class="fc" id="L172">        Policy saved = policyRepository.save(policy);</span>
+
+<span class="fc" id="L174">        auditService.log(AuditAction.ENABLE, saved, null, userId);</span>
+
+<span class="fc" id="L176">        log.info(&quot;Policy enabled: id={}&quot;, id);</span>
+
+<span class="fc" id="L178">        return saved;</span>
+    }
+
+    /**
+     * 禁用策略
+     */
+    @Transactional
+    @CacheEvict(value = {&quot;policies&quot;, &quot;enabled-policies&quot;}, allEntries = true)
+    public Policy disable(String id, String userId) {
+<span class="fc" id="L187">        Policy policy = policyRepository.findById(id)</span>
+<span class="pc" id="L188">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Policy not found: &quot; + id));</span>
+
+<span class="fc" id="L190">        policy.setStatus(PolicyStatus.DISABLED);</span>
+<span class="fc" id="L191">        policy.setUpdatedBy(userId);</span>
+
+<span class="fc" id="L193">        Policy saved = policyRepository.save(policy);</span>
+
+<span class="fc" id="L195">        auditService.log(AuditAction.DISABLE, saved, null, userId);</span>
+
+<span class="fc" id="L197">        log.info(&quot;Policy disabled: id={}&quot;, id);</span>
+
+<span class="fc" id="L199">        return saved;</span>
+    }
+
+    /**
+     * 回滚到指定版本
+     */
+    @Transactional
+    @CacheEvict(value = {&quot;policies&quot;, &quot;enabled-policies&quot;}, allEntries = true)
+    public Policy rollback(String id, Integer targetVersion, String userId) {
+<span class="nc" id="L208">        Policy policy = policyRepository.findById(id)</span>
+<span class="nc" id="L209">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Policy not found: &quot; + id));</span>
+
+<span class="nc" id="L211">        PolicyVersion version = policyVersionRepository</span>
+<span class="nc" id="L212">                .findByPolicyIdAndVersion(id, targetVersion)</span>
+<span class="nc" id="L213">                .orElseThrow(() -&gt; new IllegalArgumentException(</span>
+                        &quot;Version not found: &quot; + targetVersion));
+
+        // 保存旧值
+<span class="nc" id="L217">        String oldValue = toJson(policy);</span>
+
+        // 回滚内容
+<span class="nc" id="L220">        policy.setContent(version.getContent());</span>
+<span class="nc" id="L221">        policy.setVersion(policy.getVersion() + 1);</span>
+<span class="nc" id="L222">        policy.setUpdatedBy(userId);</span>
+
+<span class="nc" id="L224">        Policy saved = policyRepository.save(policy);</span>
+
+        // 保存版本历史
+<span class="nc" id="L227">        saveVersion(saved, &quot;Rollback to version &quot; + targetVersion, userId);</span>
+
+        // 记录审计日志
+<span class="nc" id="L230">        auditService.log(AuditAction.ROLLBACK, saved, oldValue, userId);</span>
+
+<span class="nc" id="L232">        log.info(&quot;Policy rolled back: id={}, to version={}&quot;, id, targetVersion);</span>
+
+<span class="nc" id="L234">        return saved;</span>
+    }
+
+    /**
+     * 查询版本历史
+     */
+    public List&lt;PolicyVersion&gt; getVersionHistory(String policyId) {
+<span class="nc" id="L241">        return policyVersionRepository.findByPolicyIdOrderByVersionDesc(policyId);</span>
+    }
+
+    /**
+     * 保存版本历史
+     */
+    private void saveVersion(Policy policy, String reason, String userId) {
+<span class="fc" id="L248">        PolicyVersion version = PolicyVersion.builder()</span>
+<span class="fc" id="L249">                .policyId(policy.getId())</span>
+<span class="fc" id="L250">                .version(policy.getVersion())</span>
+<span class="fc" id="L251">                .content(policy.getContent())</span>
+<span class="fc" id="L252">                .changeReason(reason)</span>
+<span class="fc" id="L253">                .changedBy(userId)</span>
+<span class="fc" id="L254">                .checksum(calculateChecksum(policy.getContent()))</span>
+<span class="fc" id="L255">                .build();</span>
+
+<span class="fc" id="L257">        policyVersionRepository.save(version);</span>
+<span class="fc" id="L258">    }</span>
+
+    /**
+     * 计算校验和
+     */
+    private String calculateChecksum(String content) {
+        try {
+<span class="fc" id="L265">            MessageDigest md = MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
+<span class="fc" id="L266">            byte[] hash = md.digest(content.getBytes());</span>
+<span class="fc" id="L267">            StringBuilder sb = new StringBuilder();</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">            for (byte b : hash) {</span>
+<span class="fc" id="L269">                sb.append(String.format(&quot;%02x&quot;, b));</span>
+            }
+<span class="fc" id="L271">            return sb.toString();</span>
+<span class="nc" id="L272">        } catch (Exception e) {</span>
+<span class="nc" id="L273">            return null;</span>
+        }
+    }
+
+    /**
+     * 转换为 JSON
+     */
+    private String toJson(Object obj) {
+        try {
+<span class="fc" id="L282">            return objectMapper.writeValueAsString(obj);</span>
+<span class="nc" id="L283">        } catch (JsonProcessingException e) {</span>
+<span class="nc" id="L284">            return null;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

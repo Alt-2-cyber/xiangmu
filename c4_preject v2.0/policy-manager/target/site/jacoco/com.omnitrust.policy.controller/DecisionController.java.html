@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DecisionController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">policy-manager</a> &gt; <a href="index.source.html" class="el_package">com.omnitrust.policy.controller</a> &gt; <span class="el_source">DecisionController.java</span></div><h1>DecisionController.java</h1><pre class="source lang-java linenums">package com.omnitrust.policy.controller;
+
+import com.omnitrust.policy.model.*;
+import com.omnitrust.policy.service.DecisionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 决策 Controller
+ */
+@RestController
+@RequestMapping(&quot;/api/v1/decisions&quot;)
+@Tag(name = &quot;Decision&quot;, description = &quot;决策评估接口&quot;)
+<span class="nc" id="L21">@Slf4j</span>
+<span class="nc" id="L22">@RequiredArgsConstructor</span>
+public class DecisionController {
+
+    private final DecisionService decisionService;
+
+    /**
+     * 评估安全事件
+     */
+    @PostMapping
+    @Operation(summary = &quot;评估安全事件&quot;, description = &quot;调用 OPA 评估安全事件，返回决策结果&quot;)
+    public ResponseEntity&lt;DecisionResult&gt; evaluate(@Valid @RequestBody SecurityEvent event) {
+<span class="nc" id="L33">        log.info(&quot;Evaluating event: id={}, type={}&quot;, event.getEventId(), event.getEventType());</span>
+
+<span class="nc" id="L35">        DecisionResult result = decisionService.decide(event);</span>
+
+<span class="nc" id="L37">        return ResponseEntity.ok(result);</span>
+    }
+
+    /**
+     * 批量评估
+     */
+    @PostMapping(&quot;/batch&quot;)
+    @Operation(summary = &quot;批量评估&quot;, description = &quot;批量评估多个安全事件&quot;)
+    public ResponseEntity&lt;List&lt;DecisionResult&gt;&gt; evaluateBatch(
+            @Valid @RequestBody List&lt;SecurityEvent&gt; events) {
+<span class="nc" id="L47">        log.info(&quot;Batch evaluating {} events&quot;, events.size());</span>
+
+<span class="nc" id="L49">        List&lt;DecisionResult&gt; results = decisionService.decideBatch(events);</span>
+
+<span class="nc" id="L51">        return ResponseEntity.ok(results);</span>
+    }
+
+    /**
+     * 检查是否允许
+     */
+    @PostMapping(&quot;/check&quot;)
+    @Operation(summary = &quot;检查是否允许&quot;, description = &quot;检查事件是否应该被允许&quot;)
+    public ResponseEntity&lt;Boolean&gt; checkAllowed(@Valid @RequestBody SecurityEvent event) {
+<span class="nc" id="L60">        boolean allowed = decisionService.isAllowed(event);</span>
+<span class="nc" id="L61">        return ResponseEntity.ok(allowed);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

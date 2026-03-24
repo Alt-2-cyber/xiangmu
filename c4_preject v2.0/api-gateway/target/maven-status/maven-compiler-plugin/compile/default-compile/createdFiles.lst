@@ -1,0 +1,6 @@
+com\omnitrust\gateway\filter\JwtAuthenticationFilter.class
+com\omnitrust\gateway\filter\RateLimitFilter.class
+com\omnitrust\gateway\handler\GlobalErrorHandler.class
+com\omnitrust\gateway\ApiGatewayApplication.class
+com\omnitrust\gateway\util\JwtUtil.class
+com\omnitrust\gateway\filter\LoggingFilter.class

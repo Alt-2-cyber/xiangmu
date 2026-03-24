@@ -1,0 +1,80 @@
+# AI Inference Service Configuration - 智谱 AI
+
+server:
+  grpc_port: 9091
+  http_port: 8081
+  max_workers: 10
+
+# 智谱 AI 配置
+models:
+  semantic_waf:
+    name: "semantic-waf"
+    version: "v1.0.0"
+    enabled: true
+    type: "zhipu"
+    
+    zhipu:
+      # API Key（从环境变量读取）
+      api_key: "${ZHIPU_API_KEY}"
+      
+      # 模型选择
+      # glm-4: 最强大的模型，准确率最高
+      # glm-4-flash: 快速模型，性价比高（推荐）
+      # glm-4-plus: 增强版，平衡性能和准确率
+      model: "glm-4-flash"
+      
+      # API 地址
+      api_url: "https://open.bigmodel.cn/api/paas/v4/chat/completions"
+      
+      # 参数配置
+      max_tokens: 256
+      temperature: 0.1  # 低温度，更确定性的输出
+      
+      # 启用思维链（提高复杂推理能力）
+      enable_thinking: false
+
+  anomaly_detection:
+    name: "anomaly-detection"
+    version: "v1.0.0"
+    enabled: true
+    type: "zhipu"
+    
+    zhipu:
+      api_key: "${ZHIPU_API_KEY}"
+      model: "glm-4-flash"
+      max_tokens: 128
+      temperature: 0.1
+
+# 批量推理配置
+batch:
+  enabled: true
+  max_batch_size: 5  # 智谱 AI 建议小批量
+  max_wait_time_ms: 100
+  num_workers: 2
+
+# Kafka 配置
+kafka:
+  enabled: true
+  bootstrap_servers: "${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}"
+  topic: "inference-results"
+
+# 性能配置
+performance:
+  use_cache: true
+  cache_ttl_seconds: 300
+  rate_limit:
+    zhipu: 100  # RPM（智谱 AI 限制）
+
+# 成本控制
+cost_control:
+  enabled: true
+  # 智谱 AI 价格（参考）
+  # glm-4: ¥0.1/千tokens
+  # glm-4-flash: ¥0.001/千tokens（推荐）
+  daily_budget_cny: 10.0
+  alert_threshold_cny: 8.0
+
+# 监控配置
+monitoring:
+  prometheus_enabled: true
+  log_level: "INFO"

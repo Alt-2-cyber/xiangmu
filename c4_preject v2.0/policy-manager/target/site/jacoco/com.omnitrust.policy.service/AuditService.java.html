@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuditService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">policy-manager</a> &gt; <a href="index.source.html" class="el_package">com.omnitrust.policy.service</a> &gt; <span class="el_source">AuditService.java</span></div><h1>AuditService.java</h1><pre class="source lang-java linenums">package com.omnitrust.policy.service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.omnitrust.policy.model.*;
+import com.omnitrust.policy.repository.AuditLogRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * 审计服务
+ */
+@Service
+<span class="fc" id="L21">@Slf4j</span>
+<span class="nc" id="L22">@RequiredArgsConstructor</span>
+public class AuditService {
+
+    private final AuditLogRepository auditLogRepository;
+    private final ObjectMapper objectMapper;
+    private final RestTemplate restTemplate;
+
+    @Value(&quot;${blockchain.enabled:false}&quot;)
+    private boolean blockchainEnabled;
+
+    @Value(&quot;${blockchain.service-url:http://localhost:8083}&quot;)
+    private String blockchainServiceUrl;
+
+    /**
+     * 记录审计日志
+     */
+    public void log(AuditAction action, Policy policy, String oldValue, String userId) {
+<span class="nc" id="L39">        AuditLog auditLog = AuditLog.builder()</span>
+<span class="nc" id="L40">                .action(action)</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">                .policyId(policy != null ? policy.getId() : null)</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">                .policyName(policy != null ? policy.getName() : null)</span>
+<span class="nc" id="L43">                .userId(userId)</span>
+<span class="nc" id="L44">                .oldValue(oldValue)</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">                .newValue(policy != null ? toJson(policy) : null)</span>
+<span class="nc" id="L46">                .description(buildDescription(action, policy))</span>
+<span class="nc" id="L47">                .build();</span>
+
+<span class="nc" id="L49">        auditLogRepository.save(auditLog);</span>
+
+        // 异步上链
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (blockchainEnabled) {</span>
+<span class="nc" id="L53">            submitToBlockchain(auditLog);</span>
+        }
+
+<span class="nc" id="L56">        log.info(&quot;Audit log created: action={}, policyId={}&quot;, action, </span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">                policy != null ? policy.getId() : null);</span>
+<span class="nc" id="L58">    }</span>
+
+    /**
+     * 构建描述
+     */
+    private String buildDescription(AuditAction action, Policy policy) {
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        if (policy == null) {</span>
+<span class="nc" id="L65">            return action.name();</span>
+        }
+<span class="nc" id="L67">        return String.format(&quot;%s policy: %s (type: %s)&quot;, </span>
+<span class="nc" id="L68">                action, policy.getName(), policy.getType());</span>
+    }
+
+    /**
+     * 提交到区块链
+     */
+    @Async
+    protected void submitToBlockchain(AuditLog auditLog) {
+        try {
+<span class="nc" id="L77">            Map&lt;String, Object&gt; request = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L78">            request.put(&quot;auditLogId&quot;, auditLog.getId());</span>
+<span class="nc" id="L79">            request.put(&quot;action&quot;, auditLog.getAction().name());</span>
+<span class="nc" id="L80">            request.put(&quot;policyId&quot;, auditLog.getPolicyId());</span>
+<span class="nc" id="L81">            request.put(&quot;userId&quot;, auditLog.getUserId());</span>
+<span class="nc" id="L82">            request.put(&quot;timestamp&quot;, auditLog.getCreatedAt().toString());</span>
+
+<span class="nc" id="L84">            String url = blockchainServiceUrl + &quot;/api/v1/blockchain/audit&quot;;</span>
+<span class="nc" id="L85">            Map&lt;String, Object&gt; response = restTemplate.postForObject(url, request, Map.class);</span>
+
+<span class="nc bnc" id="L87" title="All 4 branches missed.">            if (response != null &amp;&amp; response.containsKey(&quot;txHash&quot;)) {</span>
+<span class="nc" id="L88">                auditLog.setBlockchainTxHash((String) response.get(&quot;txHash&quot;));</span>
+<span class="nc" id="L89">                auditLog.setBlockchainStatus(BlockchainStatus.SUBMITTED);</span>
+<span class="nc" id="L90">                auditLogRepository.save(auditLog);</span>
+
+<span class="nc" id="L92">                log.info(&quot;Audit log submitted to blockchain: id={}, txHash={}&quot;, </span>
+<span class="nc" id="L93">                        auditLog.getId(), auditLog.getBlockchainTxHash());</span>
+            }
+<span class="nc" id="L95">        } catch (Exception e) {</span>
+<span class="nc" id="L96">            log.error(&quot;Failed to submit audit log to blockchain: id={}&quot;, </span>
+<span class="nc" id="L97">                    auditLog.getId(), e);</span>
+<span class="nc" id="L98">            auditLog.setBlockchainStatus(BlockchainStatus.FAILED);</span>
+<span class="nc" id="L99">            auditLogRepository.save(auditLog);</span>
+<span class="nc" id="L100">        }</span>
+<span class="nc" id="L101">    }</span>
+
+    /**
+     * 转换为 JSON
+     */
+    private String toJson(Object obj) {
+        try {
+<span class="nc" id="L108">            return objectMapper.writeValueAsString(obj);</span>
+<span class="nc" id="L109">        } catch (JsonProcessingException e) {</span>
+<span class="nc" id="L110">            return null;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

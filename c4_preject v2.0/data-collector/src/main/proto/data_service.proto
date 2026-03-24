@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package com.omnitrust.collector;
+
+option java_multiple_files = true;
+option java_package = "com.omnitrust.collector.grpc";
+option java_outer_classname = "DataServiceProto";
+
+// 数据采集服务定义
+service DataService {
+    // 单条数据采集
+    rpc Collect(CollectRequest) returns (CollectResponse);
+    
+    // 批量数据采集（流式）
+    rpc CollectStream(stream CollectRequest) returns (CollectResponse);
+    
+    // 双向流式数据采集
+    rpc CollectBidirectionalStream(stream CollectRequest) returns (stream CollectResponse);
+}
+
+// 采集请求
+message CollectRequest {
+    // 请求元数据
+    RequestMetadata metadata = 1;
+    
+    // 载荷片段列表
+    repeated PayloadChunk payload_chunks = 2;
+    
+    // 采集源类型
+    SourceType source_type = 3;
+    
+    // 采集源标识（如eBPF探针ID、Sidecar ID）
+    string source_id = 4;
+    
+    // 时间戳（Unix毫秒）
+    int64 timestamp = 5;
+}
+
+// 请求元数据
+message RequestMetadata {
+    // HTTP方法
+    string method = 1;
+    
+    // 请求URI
+    string uri = 2;
+    
+    // 协议版本（如HTTP/1.1, HTTP/2.0）
+    string protocol = 3;
+    
+    // 请求头
+    map<string, string> headers = 4;
+    
+    // 源IP地址
+    string source_ip = 5;
+    
+    // 源端口
+    int32 source_port = 6;
+    
+    // 目标IP地址
+    string destination_ip = 7;
+    
+    // 目标端口
+    int32 destination_port = 8;
+    
+    // 请求体大小
+    int64 body_size = 9;
+    
+    // 内容类型
+    string content_type = 10;
+    
+    // 用户代理
+    string user_agent = 11;
+    
+    // 请求ID（用于链路追踪）
+    string trace_id = 12;
+    
+    // Span ID
+    string span_id = 13;
+}
+
+// 载荷片段
+message PayloadChunk {
+    // 片段序号
+    int32 sequence = 1;
+    
+    // 片段数据（Base64编码）
+    bytes data = 2;
+    
+    // 是否为最后一个片段
+    bool is_last = 3;
+    
+    // 片段类型
+    PayloadType payload_type = 4;
+}
+
+// 采集响应
+message CollectResponse {
+    // 事件ID（UUID）
+    string event_id = 1;
+    
+    // 处理状态
+    ProcessStatus status = 2;
+    
+    // 错误消息（如果失败）
+    string error_message = 3;
+    
+    // 处理时间戳
+    int64 processed_timestamp = 4;
+}
+
+// 采集源类型
+enum SourceType {
+    SOURCE_TYPE_UNSPECIFIED = 0;
+    SOURCE_TYPE_EBPF = 1;        // eBPF探针
+    SOURCE_TYPE_SIDECAR = 2;     // Sidecar代理
+    SOURCE_TYPE_GATEWAY = 3;     // API网关
+    SOURCE_TYPE_AGENT = 4;       // 主机Agent
+}
+
+// 载荷类型
+enum PayloadType {
+    PAYLOAD_TYPE_UNSPECIFIED = 0;
+    PAYLOAD_TYPE_HTTP_REQUEST = 1;   // HTTP请求
+    PAYLOAD_TYPE_HTTP_RESPONSE = 2;  // HTTP响应
+    PAYLOAD_TYPE_TCP = 3;            // TCP数据
+    PAYLOAD_TYPE_UDP = 4;            // UDP数据
+    PAYLOAD_TYPE_FILE = 5;           // 文件数据
+    PAYLOAD_TYPE_IMAGE = 6;          // 图像数据
+    PAYLOAD_TYPE_AUDIO = 7;          // 音频数据
+    PAYLOAD_TYPE_VIDEO = 8;          // 视频数据
+}
+
+// 处理状态
+enum ProcessStatus {
+    PROCESS_STATUS_UNSPECIFIED = 0;
+    PROCESS_STATUS_SUCCESS = 1;      // 成功
+    PROCESS_STATUS_ACCEPTED = 2;     // 已接受（异步处理）
+    PROCESS_STATUS_FAILED = 3;       // 失败
+    PROCESS_STATUS_REJECTED = 4;     // 拒绝（如限流）
+}

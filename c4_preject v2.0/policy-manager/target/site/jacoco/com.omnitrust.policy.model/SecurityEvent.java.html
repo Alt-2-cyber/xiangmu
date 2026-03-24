@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SecurityEvent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">policy-manager</a> &gt; <a href="index.source.html" class="el_package">com.omnitrust.policy.model</a> &gt; <span class="el_source">SecurityEvent.java</span></div><h1>SecurityEvent.java</h1><pre class="source lang-java linenums">package com.omnitrust.policy.model;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.Instant;
+import java.util.Map;
+
+/**
+ * 安全事件（用于决策）
+ */
+<span class="nc bnc" id="L14" title="All 110 branches missed.">@Data</span>
+<span class="pc" id="L15">@Builder</span>
+<span class="nc" id="L16">@NoArgsConstructor</span>
+<span class="fc" id="L17">@AllArgsConstructor</span>
+public class SecurityEvent {
+
+<span class="fc" id="L20">    private String eventId;</span>
+<span class="fc" id="L21">    private String eventType;</span>
+<span class="fc" id="L22">    private Instant timestamp;</span>
+<span class="fc" id="L23">    private String sourceIp;</span>
+<span class="fc" id="L24">    private String sourceId;</span>
+<span class="fc" id="L25">    private String userId;</span>
+<span class="fc" id="L26">    private String method;</span>
+<span class="fc" id="L27">    private String uri;</span>
+<span class="fc" id="L28">    private String attackType;</span>
+<span class="fc" id="L29">    private Double confidence;</span>
+<span class="fc" id="L30">    private Map&lt;String, Object&gt; features;</span>
+<span class="nc" id="L31">    private Map&lt;String, String&gt; headers;</span>
+<span class="nc" id="L32">    private String body;</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

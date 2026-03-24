@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Policy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">policy-manager</a> &gt; <a href="index.source.html" class="el_package">com.omnitrust.policy.model</a> &gt; <span class="el_source">Policy.java</span></div><h1>Policy.java</h1><pre class="source lang-java linenums">package com.omnitrust.policy.model;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+
+/**
+ * 策略实体
+ */
+@Entity
+@Table(name = &quot;policies&quot;)
+<span class="pc bnc" id="L18" title="All 118 branches missed.">@Data</span>
+<span class="pc bpc" id="L19" title="1 of 6 branches missed.">@Builder</span>
+<span class="nc" id="L20">@NoArgsConstructor</span>
+<span class="fc" id="L21">@AllArgsConstructor</span>
+public class Policy {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = &quot;id&quot;, updatable = false, nullable = false)
+<span class="fc" id="L27">    private String id;</span>
+
+    @Column(name = &quot;name&quot;, nullable = false)
+<span class="fc" id="L30">    private String name;</span>
+
+    @Column(name = &quot;description&quot;)
+<span class="fc" id="L33">    private String description;</span>
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;type&quot;, nullable = false)
+<span class="fc" id="L37">    private PolicyType type;</span>
+
+    @Column(name = &quot;content&quot;, columnDefinition = &quot;TEXT&quot;, nullable = false)
+<span class="fc" id="L40">    private String content;</span>
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;status&quot;, nullable = false)
+    @Builder.Default
+<span class="fc" id="L45">    private PolicyStatus status = PolicyStatus.ENABLED;</span>
+
+    @Column(name = &quot;version&quot;, nullable = false)
+    @Builder.Default
+<span class="fc" id="L49">    private Integer version = 1;</span>
+
+    @Column(name = &quot;priority&quot;)
+    @Builder.Default
+<span class="fc" id="L53">    private Integer priority = 100;</span>
+
+    @Column(name = &quot;created_by&quot;, nullable = false)
+<span class="fc" id="L56">    private String createdBy;</span>
+
+    @Column(name = &quot;updated_by&quot;)
+<span class="fc" id="L59">    private String updatedBy;</span>
+
+    @CreationTimestamp
+    @Column(name = &quot;created_at&quot;, updatable = false)
+<span class="fc" id="L63">    private LocalDateTime createdAt;</span>
+
+    @UpdateTimestamp
+    @Column(name = &quot;updated_at&quot;)
+<span class="fc" id="L67">    private LocalDateTime updatedAt;</span>
+
+    @Column(name = &quot;tags&quot;)
+<span class="fc" id="L70">    private String tags;</span>
+
+    @Column(name = &quot;metadata&quot;)
+<span class="fc" id="L73">    private String metadata;</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

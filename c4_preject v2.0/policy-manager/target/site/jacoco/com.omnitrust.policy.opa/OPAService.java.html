@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OPAService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">policy-manager</a> &gt; <a href="index.source.html" class="el_package">com.omnitrust.policy.opa</a> &gt; <span class="el_source">OPAService.java</span></div><h1>OPAService.java</h1><pre class="source lang-java linenums">package com.omnitrust.policy.opa;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.omnitrust.policy.model.*;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.*;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.*;
+
+/**
+ * OPA 集成服务
+ */
+@Service
+<span class="fc" id="L19">@Slf4j</span>
+<span class="fc" id="L20">@RequiredArgsConstructor</span>
+public class OPAService {
+
+    private final RestTemplate restTemplate;
+    private final ObjectMapper objectMapper;
+
+    @Value(&quot;${opa.url:http://localhost:8181}&quot;)
+    private String opaUrl;
+
+    @Value(&quot;${opa.policy-package:security}&quot;)
+    private String policyPackage;
+
+    @Value(&quot;${opa.sync-timeout:3000}&quot;)
+    private int syncTimeout;
+
+    /**
+     * 同步策略到 OPA
+     */
+    public boolean syncPolicy(Policy policy) {
+        try {
+<span class="fc" id="L40">            String regoPolicy = convertToRego(policy);</span>
+<span class="fc" id="L41">            String policyId = &quot;policy_&quot; + policy.getId().replace(&quot;-&quot;, &quot;_&quot;);</span>
+
+            // OPA REST API
+<span class="fc" id="L44">            String url = opaUrl + &quot;/v1/policies/&quot; + policyId;</span>
+
+<span class="fc" id="L46">            Map&lt;String, Object&gt; request = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L47">            request.put(&quot;rego&quot;, regoPolicy);</span>
+
+<span class="fc" id="L49">            HttpHeaders headers = new HttpHeaders();</span>
+<span class="fc" id="L50">            headers.setContentType(MediaType.APPLICATION_JSON);</span>
+
+<span class="fc" id="L52">            HttpEntity&lt;Map&lt;String, Object&gt;&gt; entity = new HttpEntity&lt;&gt;(request, headers);</span>
+
+<span class="fc" id="L54">            ResponseEntity&lt;String&gt; response = restTemplate.exchange(</span>
+                    url, HttpMethod.PUT, entity, String.class);
+
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">            if (response.getStatusCode().is2xxSuccessful()) {</span>
+<span class="fc" id="L58">                log.info(&quot;Policy synced to OPA: id={}, policyId={}&quot;, </span>
+<span class="fc" id="L59">                        policy.getId(), policyId);</span>
+<span class="fc" id="L60">                return true;</span>
+            } else {
+<span class="nc" id="L62">                log.error(&quot;Failed to sync policy to OPA: id={}, status={}&quot;, </span>
+<span class="nc" id="L63">                        policy.getId(), response.getStatusCode());</span>
+<span class="nc" id="L64">                return false;</span>
+            }
+<span class="fc" id="L66">        } catch (Exception e) {</span>
+<span class="fc" id="L67">            log.error(&quot;Error syncing policy to OPA: id={}&quot;, policy.getId(), e);</span>
+<span class="fc" id="L68">            return false;</span>
+        }
+    }
+
+    /**
+     * 批量同步策略
+     */
+    public void syncPolicies(List&lt;Policy&gt; policies) {
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        for (Policy policy : policies) {</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">            if (policy.getStatus() == PolicyStatus.ENABLED) {</span>
+<span class="nc" id="L78">                syncPolicy(policy);</span>
+            }
+<span class="nc" id="L80">        }</span>
+<span class="nc" id="L81">    }</span>
+
+    /**
+     * 删除 OPA 策略
+     */
+    public boolean deletePolicy(String policyId) {
+        try {
+<span class="fc" id="L88">            String opaPolicyId = &quot;policy_&quot; + policyId.replace(&quot;-&quot;, &quot;_&quot;);</span>
+<span class="fc" id="L89">            String url = opaUrl + &quot;/v1/policies/&quot; + opaPolicyId;</span>
+
+<span class="fc" id="L91">            ResponseEntity&lt;String&gt; response = restTemplate.exchange(</span>
+                    url, HttpMethod.DELETE, null, String.class);
+
+<span class="fc" id="L94">            return response.getStatusCode().is2xxSuccessful();</span>
+<span class="nc" id="L95">        } catch (Exception e) {</span>
+<span class="nc" id="L96">            log.error(&quot;Error deleting OPA policy: id={}&quot;, policyId, e);</span>
+<span class="nc" id="L97">            return false;</span>
+        }
+    }
+
+    /**
+     * 决策评估
+     */
+    @Cacheable(value = &quot;decisions&quot;, key = &quot;#event.eventId&quot;)
+    public DecisionResult evaluate(SecurityEvent event) {
+<span class="fc" id="L106">        long startTime = System.currentTimeMillis();</span>
+
+        try {
+            // 构建输入
+<span class="fc" id="L110">            Map&lt;String, Object&gt; input = buildInput(event);</span>
+
+            // 调用 OPA
+<span class="fc" id="L113">            String url = opaUrl + &quot;/v1/data/&quot; + policyPackage + &quot;/decision&quot;;</span>
+
+<span class="fc" id="L115">            Map&lt;String, Object&gt; request = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L116">            request.put(&quot;input&quot;, input);</span>
+
+<span class="fc" id="L118">            HttpHeaders headers = new HttpHeaders();</span>
+<span class="fc" id="L119">            headers.setContentType(MediaType.APPLICATION_JSON);</span>
+
+<span class="fc" id="L121">            HttpEntity&lt;Map&lt;String, Object&gt;&gt; entity = new HttpEntity&lt;&gt;(request, headers);</span>
+
+<span class="fc" id="L123">            ResponseEntity&lt;Map&gt; response = restTemplate.exchange(</span>
+                    url, HttpMethod.POST, entity, Map.class);
+
+<span class="fc" id="L126">            long duration = System.currentTimeMillis() - startTime;</span>
+
+<span class="pc bpc" id="L128" title="2 of 4 branches missed.">            if (response.getStatusCode().is2xxSuccessful() &amp;&amp; response.getBody() != null) {</span>
+<span class="fc" id="L129">                return parseDecisionResult(response.getBody(), duration);</span>
+            } else {
+<span class="nc" id="L131">                return DecisionResult.builder()</span>
+<span class="nc" id="L132">                        .action(DecisionAction.ALLOW)</span>
+<span class="nc" id="L133">                        .reason(&quot;OPA evaluation failed&quot;)</span>
+<span class="nc" id="L134">                        .durationMs(duration)</span>
+<span class="nc" id="L135">                        .build();</span>
+            }
+<span class="nc" id="L137">        } catch (Exception e) {</span>
+<span class="nc" id="L138">            long duration = System.currentTimeMillis() - startTime;</span>
+<span class="nc" id="L139">            log.error(&quot;OPA evaluation error: eventId={}&quot;, event.getEventId(), e);</span>
+
+<span class="nc" id="L141">            return DecisionResult.builder()</span>
+<span class="nc" id="L142">                    .action(DecisionAction.ALLOW)</span>
+<span class="nc" id="L143">                    .reason(&quot;Error: &quot; + e.getMessage())</span>
+<span class="nc" id="L144">                    .durationMs(duration)</span>
+<span class="nc" id="L145">                    .build();</span>
+        }
+    }
+
+    /**
+     * 构建输入
+     */
+    private Map&lt;String, Object&gt; buildInput(SecurityEvent event) {
+<span class="fc" id="L153">        Map&lt;String, Object&gt; input = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L154">        input.put(&quot;event_id&quot;, event.getEventId());</span>
+<span class="fc" id="L155">        input.put(&quot;event_type&quot;, event.getEventType());</span>
+<span class="fc" id="L156">        input.put(&quot;source_ip&quot;, event.getSourceIp());</span>
+<span class="fc" id="L157">        input.put(&quot;source_id&quot;, event.getSourceId());</span>
+<span class="fc" id="L158">        input.put(&quot;user_id&quot;, event.getUserId());</span>
+<span class="fc" id="L159">        input.put(&quot;method&quot;, event.getMethod());</span>
+<span class="fc" id="L160">        input.put(&quot;uri&quot;, event.getUri());</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">        input.put(&quot;attack_type&quot;, event.getAttackType() != null ? event.getAttackType() : &quot;normal&quot;);</span>
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">        input.put(&quot;confidence&quot;, event.getConfidence() != null ? event.getConfidence() : 0.0);</span>
+<span class="pc bpc" id="L163" title="1 of 2 branches missed.">        input.put(&quot;timestamp&quot;, event.getTimestamp() != null ? event.getTimestamp().toString() : null);</span>
+
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">        if (event.getFeatures() != null) {</span>
+<span class="nc" id="L166">            input.put(&quot;features&quot;, event.getFeatures());</span>
+        }
+
+<span class="fc" id="L169">        return input;</span>
+    }
+
+    /**
+     * 解析决策结果
+     */
+    @SuppressWarnings(&quot;unchecked&quot;)
+    private DecisionResult parseDecisionResult(Map&lt;String, Object&gt; response, long duration) {
+        try {
+<span class="fc" id="L178">            Map&lt;String, Object&gt; result = (Map&lt;String, Object&gt;) response.get(&quot;result&quot;);</span>
+
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">            if (result == null) {</span>
+<span class="nc" id="L181">                return DecisionResult.builder()</span>
+<span class="nc" id="L182">                        .action(DecisionAction.ALLOW)</span>
+<span class="nc" id="L183">                        .reason(&quot;No result from OPA&quot;)</span>
+<span class="nc" id="L184">                        .durationMs(duration)</span>
+<span class="nc" id="L185">                        .build();</span>
+            }
+
+<span class="fc" id="L188">            String actionStr = (String) result.getOrDefault(&quot;action&quot;, &quot;ALLOW&quot;);</span>
+<span class="fc" id="L189">            DecisionAction action = DecisionAction.valueOf(actionStr);</span>
+
+<span class="fc" id="L191">            return DecisionResult.builder()</span>
+<span class="fc" id="L192">                    .action(action)</span>
+<span class="fc" id="L193">                    .reason((String) result.get(&quot;reason&quot;))</span>
+<span class="fc" id="L194">                    .matchedPolicyId((String) result.get(&quot;policy_id&quot;))</span>
+<span class="fc" id="L195">                    .confidence((Double) result.get(&quot;confidence&quot;))</span>
+<span class="fc" id="L196">                    .metadata((Map&lt;String, Object&gt;) result.get(&quot;metadata&quot;))</span>
+<span class="fc" id="L197">                    .durationMs(duration)</span>
+<span class="fc" id="L198">                    .build();</span>
+<span class="nc" id="L199">        } catch (Exception e) {</span>
+<span class="nc" id="L200">            return DecisionResult.builder()</span>
+<span class="nc" id="L201">                    .action(DecisionAction.ALLOW)</span>
+<span class="nc" id="L202">                    .reason(&quot;Failed to parse OPA result&quot;)</span>
+<span class="nc" id="L203">                    .durationMs(duration)</span>
+<span class="nc" id="L204">                    .build();</span>
+        }
+    }
+
+    /**
+     * 将策略转换为 Rego 格式
+     */
+    private String convertToRego(Policy policy) {
+<span class="fc" id="L212">        StringBuilder rego = new StringBuilder();</span>
+
+<span class="fc" id="L214">        rego.append(&quot;package &quot;).append(policyPackage).append(&quot;\n\n&quot;);</span>
+
+        try {
+<span class="fc" id="L217">            Map&lt;String, Object&gt; content = objectMapper.readValue(</span>
+<span class="fc" id="L218">                    policy.getContent(), Map.class);</span>
+
+<span class="pc bpc" id="L220" title="5 of 6 branches missed.">            switch (policy.getType()) {</span>
+                case BLACKLIST:
+<span class="fc" id="L222">                    rego.append(buildBlacklistRego(content));</span>
+<span class="fc" id="L223">                    break;</span>
+                case WHITELIST:
+<span class="nc" id="L225">                    rego.append(buildWhitelistRego(content));</span>
+<span class="nc" id="L226">                    break;</span>
+                case RATE_LIMIT:
+<span class="nc" id="L228">                    rego.append(buildRateLimitRego(content));</span>
+<span class="nc" id="L229">                    break;</span>
+                case BLOCK:
+<span class="nc" id="L231">                    rego.append(buildBlockRego(content));</span>
+<span class="nc" id="L232">                    break;</span>
+                case WAF:
+<span class="nc" id="L234">                    rego.append(buildWafRego(content));</span>
+<span class="nc" id="L235">                    break;</span>
+                default:
+<span class="nc" id="L237">                    rego.append(buildCustomRego(content));</span>
+            }
+<span class="nc" id="L239">        } catch (Exception e) {</span>
+<span class="nc" id="L240">            log.error(&quot;Error converting policy to Rego: id={}&quot;, policy.getId(), e);</span>
+<span class="nc" id="L241">            rego.append(&quot;# Error converting policy\n&quot;);</span>
+<span class="fc" id="L242">        }</span>
+
+<span class="fc" id="L244">        return rego.toString();</span>
+    }
+
+    /**
+     * 构建黑名单 Rego
+     */
+    private String buildBlacklistRego(Map&lt;String, Object&gt; content) {
+<span class="fc" id="L251">        StringBuilder sb = new StringBuilder();</span>
+
+<span class="fc" id="L253">        List&lt;String&gt; ips = (List&lt;String&gt;) content.get(&quot;ips&quot;);</span>
+<span class="pc bpc" id="L254" title="2 of 4 branches missed.">        if (ips != null &amp;&amp; !ips.isEmpty()) {</span>
+<span class="fc" id="L255">            sb.append(&quot;blacklist_ips = {\n&quot;);</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">            for (int i = 0; i &lt; ips.size(); i++) {</span>
+<span class="fc" id="L257">                sb.append(&quot;    \&quot;&quot;).append(ips.get(i)).append(&quot;\&quot;&quot;);</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">                if (i &lt; ips.size() - 1) sb.append(&quot;,&quot;);</span>
+<span class="fc" id="L259">                sb.append(&quot;\n&quot;);</span>
+            }
+<span class="fc" id="L261">            sb.append(&quot;}\n\n&quot;);</span>
+
+<span class="fc" id="L263">            sb.append(&quot;deny[msg] {\n&quot;);</span>
+<span class="fc" id="L264">            sb.append(&quot;    input.source_ip in blacklist_ips\n&quot;);</span>
+<span class="fc" id="L265">            sb.append(&quot;    msg := \&quot;IP in blacklist\&quot;\n&quot;);</span>
+<span class="fc" id="L266">            sb.append(&quot;}\n&quot;);</span>
+        }
+
+<span class="fc" id="L269">        return sb.toString();</span>
+    }
+
+    /**
+     * 构建白名单 Rego
+     */
+    private String buildWhitelistRego(Map&lt;String, Object&gt; content) {
+<span class="nc" id="L276">        StringBuilder sb = new StringBuilder();</span>
+
+<span class="nc" id="L278">        List&lt;String&gt; ips = (List&lt;String&gt;) content.get(&quot;ips&quot;);</span>
+<span class="nc bnc" id="L279" title="All 4 branches missed.">        if (ips != null &amp;&amp; !ips.isEmpty()) {</span>
+<span class="nc" id="L280">            sb.append(&quot;whitelist_ips = {\n&quot;);</span>
+<span class="nc bnc" id="L281" title="All 2 branches missed.">            for (int i = 0; i &lt; ips.size(); i++) {</span>
+<span class="nc" id="L282">                sb.append(&quot;    \&quot;&quot;).append(ips.get(i)).append(&quot;\&quot;&quot;);</span>
+<span class="nc bnc" id="L283" title="All 2 branches missed.">                if (i &lt; ips.size() - 1) sb.append(&quot;,&quot;);</span>
+<span class="nc" id="L284">                sb.append(&quot;\n&quot;);</span>
+            }
+<span class="nc" id="L286">            sb.append(&quot;}\n\n&quot;);</span>
+
+<span class="nc" id="L288">            sb.append(&quot;allow {\n&quot;);</span>
+<span class="nc" id="L289">            sb.append(&quot;    input.source_ip in whitelist_ips\n&quot;);</span>
+<span class="nc" id="L290">            sb.append(&quot;}\n&quot;);</span>
+        }
+
+<span class="nc" id="L293">        return sb.toString();</span>
+    }
+
+    /**
+     * 构建限流 Rego
+     */
+    private String buildRateLimitRego(Map&lt;String, Object&gt; content) {
+<span class="nc" id="L300">        StringBuilder sb = new StringBuilder();</span>
+
+<span class="nc" id="L302">        Integer limit = (Integer) content.getOrDefault(&quot;limit&quot;, 100);</span>
+<span class="nc" id="L303">        Integer window = (Integer) content.getOrDefault(&quot;window_seconds&quot;, 60);</span>
+
+<span class="nc" id="L305">        sb.append(&quot;rate_limit = &quot;).append(limit).append(&quot;\n&quot;);</span>
+<span class="nc" id="L306">        sb.append(&quot;rate_window = &quot;).append(window).append(&quot;\n\n&quot;);</span>
+
+<span class="nc" id="L308">        sb.append(&quot;deny[msg] {\n&quot;);</span>
+<span class="nc" id="L309">        sb.append(&quot;    rate_exceeded[input.source_ip]\n&quot;);</span>
+<span class="nc" id="L310">        sb.append(&quot;    msg := \&quot;Rate limit exceeded\&quot;\n&quot;);</span>
+<span class="nc" id="L311">        sb.append(&quot;}\n&quot;);</span>
+
+<span class="nc" id="L313">        return sb.toString();</span>
+    }
+
+    /**
+     * 构建阻断 Rego
+     */
+    private String buildBlockRego(Map&lt;String, Object&gt; content) {
+<span class="nc" id="L320">        StringBuilder sb = new StringBuilder();</span>
+
+<span class="nc" id="L322">        String pattern = (String) content.get(&quot;pattern&quot;);</span>
+<span class="nc bnc" id="L323" title="All 2 branches missed.">        if (pattern != null) {</span>
+<span class="nc" id="L324">            sb.append(&quot;block_pattern = \&quot;&quot;).append(pattern).append(&quot;\&quot;\n\n&quot;);</span>
+
+<span class="nc" id="L326">            sb.append(&quot;deny[msg] {\n&quot;);</span>
+<span class="nc" id="L327">            sb.append(&quot;    contains(input.uri, block_pattern)\n&quot;);</span>
+<span class="nc" id="L328">            sb.append(&quot;    msg := \&quot;Blocked pattern matched\&quot;\n&quot;);</span>
+<span class="nc" id="L329">            sb.append(&quot;}\n&quot;);</span>
+        }
+
+<span class="nc" id="L332">        return sb.toString();</span>
+    }
+
+    /**
+     * 构建 WAF Rego
+     */
+    private String buildWafRego(Map&lt;String, Object&gt; content) {
+<span class="nc" id="L339">        StringBuilder sb = new StringBuilder();</span>
+
+<span class="nc" id="L341">        Double threshold = (Double) content.getOrDefault(&quot;confidence_threshold&quot;, 0.8);</span>
+
+<span class="nc" id="L343">        sb.append(&quot;waf_threshold = &quot;).append(threshold).append(&quot;\n\n&quot;);</span>
+
+<span class="nc" id="L345">        sb.append(&quot;deny[msg] {\n&quot;);</span>
+<span class="nc" id="L346">        sb.append(&quot;    input.attack_type != \&quot;normal\&quot;\n&quot;);</span>
+<span class="nc" id="L347">        sb.append(&quot;    input.confidence &gt;= waf_threshold\n&quot;);</span>
+<span class="nc" id="L348">        sb.append(&quot;    msg := sprintf(\&quot;WAF: %s attack detected\&quot;, [input.attack_type])\n&quot;);</span>
+<span class="nc" id="L349">        sb.append(&quot;}\n&quot;);</span>
+
+<span class="nc" id="L351">        return sb.toString();</span>
+    }
+
+    /**
+     * 构建自定义 Rego
+     */
+    private String buildCustomRego(Map&lt;String, Object&gt; content) {
+<span class="nc" id="L358">        String rego = (String) content.get(&quot;rego&quot;);</span>
+<span class="nc bnc" id="L359" title="All 2 branches missed.">        return rego != null ? rego : &quot;# Empty custom policy\n&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: blockchain-service
+
+# 区块链配置
+blockchain:
+  enabled: ${BLOCKCHAIN_ENABLED:true}
+  
+  # Fabric 网络配置
+  channel-name: ${FABRIC_CHANNEL:omnitrust-channel}
+  chaincode-name: ${FABRIC_CHAINCODE:evidence}
+  
+  # 连接配置
+  connection-profile: ${CONNECTION_PROFILE:classpath:fabric/connection-profile.yaml}
+  org-name: ${ORG_NAME:Org1}
+  org-msp: ${ORG_MSP:Org1MSP}
+  
+  # 用户配置
+  user-name: ${USER_NAME:User1}
+  user-cert: ${USER_CERT:classpath:fabric/User1@org1.example.com-cert.pem}
+  user-key: ${USER_KEY:classpath:fabric/User1@org1.example.com-key.pem}
+  
+  # 性能配置
+  batch-size: ${BATCH_SIZE:10}
+  batch-timeout-ms: ${BATCH_TIMEOUT_MS:1000}
+  
+  # TLS 配置
+  tls-enabled: ${TLS_ENABLED:true}
+  tls-cert: ${TLS_CERT:classpath:fabric/tls-cert.pem}
+
+# 服务配置
+server:
+  port: ${SERVER_PORT:8083}
+
+# Actuator 配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.omnitrust: DEBUG
+    org.hyperledger: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Swagger 配置
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
