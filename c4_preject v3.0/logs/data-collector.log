@@ -1,0 +1,78 @@
+2026-03-24 19:13:14.326 [main] INFO  c.o.c.DataCollectorApplication - Starting DataCollectorApplication using Java 17.0.8 with PID 2732 (D:\table\c4_preject\data-collector\target\data-collector-1.0.0-SNAPSHOT.jar started by q4984 in D:\table\c4_preject)
+2026-03-24 19:13:14.328 [main] DEBUG c.o.c.DataCollectorApplication - Running with Spring Boot v3.2.3, Spring v6.1.4
+2026-03-24 19:13:14.329 [main] INFO  c.o.c.DataCollectorApplication - No active profile set, falling back to 1 default profile: "default"
+2026-03-24 19:13:15.803 [main] INFO  c.o.collector.config.GrpcConfig - gRPC Server configured on port: 9090
+2026-03-24 19:13:15.821 [main] INFO  c.o.c.config.ReactiveKafkaConfig - Reactive Kafka Producer initialized with bootstrap servers: localhost:9092
+2026-03-24 19:13:16.427 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-03-24 19:13:16.800 [main] INFO  n.d.b.g.s.a.GrpcServerFactoryAutoConfiguration - Detected grpc-netty-shaded: Creating ShadedNettyGrpcServerFactory
+2026-03-24 19:13:17.514 [main] INFO  o.s.b.w.e.netty.NettyWebServer - Netty started on port 8085
+2026-03-24 19:13:17.579 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: com.omnitrust.collector.DataService, bean: dataServiceGrpcImpl, class: com.omnitrust.collector.service.grpc.DataServiceGrpcImpl
+2026-03-24 19:13:17.580 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.health.v1.Health, bean: grpcHealthService, class: io.grpc.protobuf.services.HealthServiceImpl
+2026-03-24 19:13:17.580 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.reflection.v1alpha.ServerReflection, bean: protoReflectionService, class: io.grpc.protobuf.services.ProtoReflectionService
+2026-03-24 19:13:17.727 [main] INFO  n.d.b.g.s.s.GrpcServerLifecycle - gRPC Server started, listening on address: 0.0.0.0, port: 9090
+2026-03-24 19:13:17.738 [main] INFO  c.o.c.DataCollectorApplication - Started DataCollectorApplication in 3.993 seconds (process running for 4.536)
+2026-03-24 19:37:41.416 [main] INFO  c.o.c.DataCollectorApplication - Starting DataCollectorApplication using Java 17.0.8 with PID 21020 (D:\table\c4_preject\data-collector\target\data-collector-1.0.0-SNAPSHOT.jar started by q4984 in D:\table\c4_preject)
+2026-03-24 19:37:41.419 [main] DEBUG c.o.c.DataCollectorApplication - Running with Spring Boot v3.2.3, Spring v6.1.4
+2026-03-24 19:37:41.420 [main] INFO  c.o.c.DataCollectorApplication - No active profile set, falling back to 1 default profile: "default"
+2026-03-24 19:37:42.820 [main] INFO  c.o.collector.config.GrpcConfig - gRPC Server configured on port: 9090
+2026-03-24 19:37:42.835 [main] INFO  c.o.c.config.ReactiveKafkaConfig - Reactive Kafka Producer initialized with bootstrap servers: localhost:9092
+2026-03-24 19:37:43.777 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-03-24 19:37:44.158 [main] INFO  n.d.b.g.s.a.GrpcServerFactoryAutoConfiguration - Detected grpc-netty-shaded: Creating ShadedNettyGrpcServerFactory
+2026-03-24 19:37:44.661 [main] INFO  o.s.b.w.e.netty.NettyWebServer - Netty started on port 8085
+2026-03-24 19:37:44.715 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: com.omnitrust.collector.DataService, bean: dataServiceGrpcImpl, class: com.omnitrust.collector.service.grpc.DataServiceGrpcImpl
+2026-03-24 19:37:44.716 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.health.v1.Health, bean: grpcHealthService, class: io.grpc.protobuf.services.HealthServiceImpl
+2026-03-24 19:37:44.716 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.reflection.v1alpha.ServerReflection, bean: protoReflectionService, class: io.grpc.protobuf.services.ProtoReflectionService
+2026-03-24 19:37:44.856 [main] INFO  n.d.b.g.s.s.GrpcServerLifecycle - gRPC Server started, listening on address: 0.0.0.0, port: 9090
+2026-03-24 19:37:44.871 [main] INFO  c.o.c.DataCollectorApplication - Started DataCollectorApplication in 4.035 seconds (process running for 4.582)
+2026-03-24 20:02:38.214 [main] INFO  c.o.c.DataCollectorApplication - Starting DataCollectorApplication using Java 17.0.8 with PID 36760 (D:\table\c4_preject\data-collector\target\data-collector-1.0.0-SNAPSHOT.jar started by q4984 in D:\table\c4_preject)
+2026-03-24 20:02:38.215 [main] DEBUG c.o.c.DataCollectorApplication - Running with Spring Boot v3.2.3, Spring v6.1.4
+2026-03-24 20:02:38.217 [main] INFO  c.o.c.DataCollectorApplication - No active profile set, falling back to 1 default profile: "default"
+2026-03-24 20:02:40.230 [main] INFO  c.o.collector.config.GrpcConfig - gRPC Server configured on port: 9090
+2026-03-24 20:02:40.246 [main] INFO  c.o.c.config.ReactiveKafkaConfig - Reactive Kafka Producer initialized with bootstrap servers: localhost:9092
+2026-03-24 20:02:41.143 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-03-24 20:02:41.774 [main] INFO  n.d.b.g.s.a.GrpcServerFactoryAutoConfiguration - Detected grpc-netty-shaded: Creating ShadedNettyGrpcServerFactory
+2026-03-24 20:02:43.155 [main] INFO  o.s.b.w.e.netty.NettyWebServer - Netty started on port 8085
+2026-03-24 20:02:43.262 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: com.omnitrust.collector.DataService, bean: dataServiceGrpcImpl, class: com.omnitrust.collector.service.grpc.DataServiceGrpcImpl
+2026-03-24 20:02:43.262 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.health.v1.Health, bean: grpcHealthService, class: io.grpc.protobuf.services.HealthServiceImpl
+2026-03-24 20:02:43.262 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.reflection.v1alpha.ServerReflection, bean: protoReflectionService, class: io.grpc.protobuf.services.ProtoReflectionService
+2026-03-24 20:02:43.436 [main] INFO  n.d.b.g.s.s.GrpcServerLifecycle - gRPC Server started, listening on address: 0.0.0.0, port: 9090
+2026-03-24 20:02:43.449 [main] INFO  c.o.c.DataCollectorApplication - Started DataCollectorApplication in 6.223 seconds (process running for 7.201)
+2026-03-24 20:11:00.363 [main] INFO  c.o.c.DataCollectorApplication - Starting DataCollectorApplication using Java 17.0.8 with PID 16380 (D:\table\c4_preject\data-collector\target\data-collector-1.0.0-SNAPSHOT.jar started by q4984 in D:\table\c4_preject)
+2026-03-24 20:11:00.364 [main] DEBUG c.o.c.DataCollectorApplication - Running with Spring Boot v3.2.3, Spring v6.1.4
+2026-03-24 20:11:00.365 [main] INFO  c.o.c.DataCollectorApplication - No active profile set, falling back to 1 default profile: "default"
+2026-03-24 20:11:01.821 [main] INFO  c.o.collector.config.GrpcConfig - gRPC Server configured on port: 9090
+2026-03-24 20:11:01.834 [main] INFO  c.o.c.config.ReactiveKafkaConfig - Reactive Kafka Producer initialized with bootstrap servers: localhost:9092
+2026-03-24 20:11:02.501 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-03-24 20:11:03.106 [main] INFO  n.d.b.g.s.a.GrpcServerFactoryAutoConfiguration - Detected grpc-netty-shaded: Creating ShadedNettyGrpcServerFactory
+2026-03-24 20:11:04.155 [main] INFO  o.s.b.w.e.netty.NettyWebServer - Netty started on port 8085
+2026-03-24 20:11:04.215 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: com.omnitrust.collector.DataService, bean: dataServiceGrpcImpl, class: com.omnitrust.collector.service.grpc.DataServiceGrpcImpl
+2026-03-24 20:11:04.215 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.health.v1.Health, bean: grpcHealthService, class: io.grpc.protobuf.services.HealthServiceImpl
+2026-03-24 20:11:04.215 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.reflection.v1alpha.ServerReflection, bean: protoReflectionService, class: io.grpc.protobuf.services.ProtoReflectionService
+2026-03-24 20:11:04.364 [main] INFO  n.d.b.g.s.s.GrpcServerLifecycle - gRPC Server started, listening on address: 0.0.0.0, port: 9090
+2026-03-24 20:11:04.383 [main] INFO  c.o.c.DataCollectorApplication - Started DataCollectorApplication in 4.599 seconds (process running for 5.172)
+2026-03-24 20:12:34.809 [main] INFO  c.o.c.DataCollectorApplication - Starting DataCollectorApplication using Java 17.0.8 with PID 39660 (D:\table\c4_preject\data-collector\target\data-collector-1.0.0-SNAPSHOT.jar started by q4984 in D:\table\c4_preject)
+2026-03-24 20:12:34.813 [main] DEBUG c.o.c.DataCollectorApplication - Running with Spring Boot v3.2.3, Spring v6.1.4
+2026-03-24 20:12:34.814 [main] INFO  c.o.c.DataCollectorApplication - No active profile set, falling back to 1 default profile: "default"
+2026-03-24 20:12:36.586 [main] INFO  c.o.collector.config.GrpcConfig - gRPC Server configured on port: 9090
+2026-03-24 20:12:36.606 [main] INFO  c.o.c.config.ReactiveKafkaConfig - Reactive Kafka Producer initialized with bootstrap servers: localhost:9092
+2026-03-24 20:12:37.455 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-03-24 20:12:38.018 [main] INFO  n.d.b.g.s.a.GrpcServerFactoryAutoConfiguration - Detected grpc-netty-shaded: Creating ShadedNettyGrpcServerFactory
+2026-03-24 20:12:39.194 [main] INFO  o.s.b.w.e.netty.NettyWebServer - Netty started on port 8085
+2026-03-24 20:12:39.259 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: com.omnitrust.collector.DataService, bean: dataServiceGrpcImpl, class: com.omnitrust.collector.service.grpc.DataServiceGrpcImpl
+2026-03-24 20:12:39.259 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.health.v1.Health, bean: grpcHealthService, class: io.grpc.protobuf.services.HealthServiceImpl
+2026-03-24 20:12:39.259 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.reflection.v1alpha.ServerReflection, bean: protoReflectionService, class: io.grpc.protobuf.services.ProtoReflectionService
+2026-03-24 20:12:39.410 [main] INFO  n.d.b.g.s.s.GrpcServerLifecycle - gRPC Server started, listening on address: 0.0.0.0, port: 9090
+2026-03-24 20:12:39.423 [main] INFO  c.o.c.DataCollectorApplication - Started DataCollectorApplication in 5.33 seconds (process running for 6.096)
+2026-03-24 20:25:23.688 [main] INFO  c.o.c.DataCollectorApplication - Starting DataCollectorApplication using Java 17.0.8 with PID 34332 (D:\table\c4_preject\data-collector\target\data-collector-1.0.0-SNAPSHOT.jar started by q4984 in D:\table\c4_preject)
+2026-03-24 20:25:23.692 [main] DEBUG c.o.c.DataCollectorApplication - Running with Spring Boot v3.2.3, Spring v6.1.4
+2026-03-24 20:25:23.693 [main] INFO  c.o.c.DataCollectorApplication - No active profile set, falling back to 1 default profile: "default"
+2026-03-24 20:25:25.954 [main] INFO  c.o.collector.config.GrpcConfig - gRPC Server configured on port: 9090
+2026-03-24 20:25:25.975 [main] INFO  c.o.c.config.ReactiveKafkaConfig - Reactive Kafka Producer initialized with bootstrap servers: localhost:9092
+2026-03-24 20:25:26.770 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-03-24 20:25:27.440 [main] INFO  n.d.b.g.s.a.GrpcServerFactoryAutoConfiguration - Detected grpc-netty-shaded: Creating ShadedNettyGrpcServerFactory
+2026-03-24 20:25:28.318 [main] INFO  o.s.b.w.e.netty.NettyWebServer - Netty started on port 8085
+2026-03-24 20:25:28.375 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: com.omnitrust.collector.DataService, bean: dataServiceGrpcImpl, class: com.omnitrust.collector.service.grpc.DataServiceGrpcImpl
+2026-03-24 20:25:28.376 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.health.v1.Health, bean: grpcHealthService, class: io.grpc.protobuf.services.HealthServiceImpl
+2026-03-24 20:25:28.376 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.reflection.v1alpha.ServerReflection, bean: protoReflectionService, class: io.grpc.protobuf.services.ProtoReflectionService
+2026-03-24 20:25:28.520 [main] INFO  n.d.b.g.s.s.GrpcServerLifecycle - gRPC Server started, listening on address: 0.0.0.0, port: 9090
+2026-03-24 20:25:28.535 [main] INFO  c.o.c.DataCollectorApplication - Started DataCollectorApplication in 5.856 seconds (process running for 7.171)

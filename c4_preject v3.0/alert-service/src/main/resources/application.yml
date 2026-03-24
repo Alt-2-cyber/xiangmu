@@ -1,0 +1,104 @@
+spring:
+  application:
+    name: alert-service
+
+  # 数据源配置 - MySQL
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:alert_db}?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+
+  # Redis 配置
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 5000ms
+
+  # Kafka 配置
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: alert-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    properties:
+      spring.json.trusted.packages: "*"
+
+  # 邮件配置
+  mail:
+    host: ${SMTP_HOST:smtp.example.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# 告警配置
+alert:
+  # 告警阈值
+  threshold:
+    high: 0.8
+    medium: 0.5
+    low: 0.3
+
+  # 聚合配置
+  aggregation:
+    enabled: true
+    window-seconds: 300  # 5 分钟
+
+  # 通知配置
+  notification:
+    email:
+      enabled: ${EMAIL_ENABLED:false}
+      to: ${EMAIL_TO:}
+    dingtalk:
+      enabled: ${DINGTALK_ENABLED:false}
+      webhook: ${DINGTALK_WEBHOOK:}
+    wechat:
+      enabled: ${WECHAT_ENABLED:false}
+      webhook: ${WECHAT_WEBHOOK:}
+
+# 服务配置
+server:
+  port: ${SERVER_PORT:8085}
+
+# Actuator 配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.omnitrust: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Swagger 配置
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html

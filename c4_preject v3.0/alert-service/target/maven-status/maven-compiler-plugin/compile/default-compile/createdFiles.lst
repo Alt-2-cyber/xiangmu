@@ -1,0 +1,9 @@
+com\omnitrust\alert\service\AlertService.class
+com\omnitrust\alert\model\Alert$AlertBuilder.class
+com\omnitrust\alert\model\Alert.class
+com\omnitrust\alert\model\AlertStatus.class
+com\omnitrust\alert\model\AlertLevel.class
+com\omnitrust\alert\service\NotificationService.class
+com\omnitrust\alert\repository\AlertRepository.class
+com\omnitrust\alert\AlertServiceApplication.class
+com\omnitrust\alert\config\WebSocketConfig.class

@@ -1,0 +1,13 @@
+com\omnitrust\attack\model\SampleResult$SampleResultBuilder.class
+com\omnitrust\attack\model\AttackReport$AttackReportBuilder.class
+com\omnitrust\attack\AttackAutomationApplication.class
+com\omnitrust\attack\model\AttackSample$AttackSampleBuilder.class
+com\omnitrust\attack\model\AttackSample.class
+com\omnitrust\attack\model\ExecutionStatus.class
+com\omnitrust\attack\service\RedTeamService.class
+com\omnitrust\attack\model\SampleResult.class
+com\omnitrust\attack\model\BlueTeamAnalysis.class
+com\omnitrust\attack\model\BlueTeamAnalysis$BlueTeamAnalysisBuilder.class
+com\omnitrust\attack\model\AttackType.class
+com\omnitrust\attack\model\AttackReport.class
+com\omnitrust\attack\service\RedTeamService$1.class

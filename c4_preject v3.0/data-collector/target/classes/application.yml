@@ -1,0 +1,97 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: data-collector
+  
+  # Kafka配置
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: 1
+      batch-size: 65536
+      buffer-memory: 33554432
+      linger-ms: 5
+      compression-type: lz4
+      properties:
+        max.in.flight.requests.per.connection: 5
+        enable.idempotence: true
+
+  # WebFlux配置
+  webflux:
+    base-path: /
+
+# gRPC配置
+grpc:
+  server:
+    port: ${GRPC_PORT:9090}
+    address: 0.0.0.0
+
+# 数据采集器配置
+collector:
+  kafka:
+    raw-events-topic: ${KAFKA_RAW_EVENTS_TOPIC:raw-events}
+    batch-size: 100
+    batch-interval-ms: 100
+    send-timeout-ms: 5000
+  
+  sensitive:
+    enabled: true
+    sensitive-headers:
+      - authorization
+      - cookie
+      - x-api-key
+      - x-auth-token
+      - proxy-authorization
+    sensitive-params:
+      - password
+      - passwd
+      - pwd
+      - secret
+      - token
+      - api_key
+      - apikey
+      - access_token
+      - refresh_token
+    mask-char: "******"
+    max-body-length: 4096
+  
+  performance:
+    max-concurrency: 10000
+    queue-capacity: 50000
+    processing-timeout-ms: 1000
+
+# Actuator配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    export:
+      prometheus:
+        enabled: true
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.omnitrust: DEBUG
+    io.grpc: INFO
+    org.springframework.kafka: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/data-collector.log
+    max-size: 100MB
+    max-history: 30

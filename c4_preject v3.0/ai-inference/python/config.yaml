@@ -1,0 +1,72 @@
+# AI Inference Service Configuration
+
+server:
+  grpc_port: 9091
+  http_port: 8081
+  max_workers: 10
+  max_concurrent_rpcs: 100
+
+models:
+  semantic_waf:
+    name: "semantic-waf"
+    version: "v1.0.0"
+    path: "/app/models/semantic_waf_v1.0.0.onnx"
+    type: "onnx"
+    enabled: true
+    batch_size: 32
+    max_latency_ms: 10
+    labels:
+      - "normal"
+      - "sql_injection"
+      - "xss"
+      - "path_traversal"
+      - "command_injection"
+      - "ssrf"
+      - "rce"
+    threshold: 0.95
+
+  anomaly_detection:
+    name: "anomaly-detection"
+    version: "v1.0.0"
+    path: "/app/models/anomaly_detection_v1.0.0.onnx"
+    type: "onnx"
+    enabled: true
+    batch_size: 64
+    max_latency_ms: 10
+    feature_dim: 128
+    threshold: 0.8
+
+batch:
+  enabled: true
+  max_batch_size: 32
+  max_wait_time_ms: 5
+  num_workers: 4
+
+kafka:
+  enabled: true
+  bootstrap_servers: "${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}"
+  topic: "inference-results"
+  batch_size: 100
+  linger_ms: 5
+  compression_type: "lz4"
+  acks: 1
+
+performance:
+  use_gpu: true
+  gpu_id: 0
+  use_quantization: true
+  quantization_type: "int8"
+  warmup_iterations: 10
+
+monitoring:
+  prometheus_enabled: true
+  prometheus_port: 9092
+  metrics_prefix: "ai_inference"
+  log_level: "INFO"
+  log_file: "/app/logs/inference.log"
+
+model_registry:
+  base_path: "/app/models"
+  version_file: "/app/models/versions.yaml"
+  auto_reload: false
+  reload_interval_s: 300

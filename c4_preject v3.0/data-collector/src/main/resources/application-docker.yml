@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: data-collector
+  
+  kafka:
+    bootstrap-servers: kafka:9092
+    producer:
+      bootstrap-servers: kafka:9092
+
+grpc:
+  server:
+    port: 9090
+
+collector:
+  kafka:
+    raw-events-topic: raw-events
+
+logging:
+  level:
+    root: INFO
+    com.omnitrust: INFO
