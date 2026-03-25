@@ -1,0 +1,6 @@
+D:\table\c4_preject\data-collector\src\test\java\com\omnitrust\collector\controller\HealthCheckTest.java
+D:\table\c4_preject\data-collector\src\test\java\com\omnitrust\collector\integration\DataCollectorIntegrationTest.java
+D:\table\c4_preject\data-collector\src\test\java\com\omnitrust\collector\performance\PerformanceTest.java
+D:\table\c4_preject\data-collector\src\test\java\com\omnitrust\collector\service\DataNormalizerTest.java
+D:\table\c4_preject\data-collector\src\test\java\com\omnitrust\collector\service\grpc\DataServiceGrpcImplTest.java
+D:\table\c4_preject\data-collector\src\test\java\com\omnitrust\collector\service\KafkaProducerServiceTest.java

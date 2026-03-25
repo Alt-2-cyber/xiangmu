@@ -1,0 +1,169 @@
+syntax = "proto3";
+
+package com.omnitrust.collector;
+
+import "data_service.proto";
+
+option java_multiple_files = true;
+option java_package = "com.omnitrust.collector.grpc";
+option java_outer_classname = "SecurityEventProto";
+
+// 安全事件定义（写入Kafka的消息格式）
+message SecurityEvent {
+    // 事件ID（UUID）
+    string event_id = 1;
+    
+    // 事件类型
+    EventType event_type = 2;
+    
+    // 事件时间戳（Unix毫秒）
+    int64 timestamp = 3;
+    
+    // 采集源类型
+    SourceType source_type = 4;
+    
+    // 采集源标识
+    string source_id = 5;
+    
+    // 原始请求信息
+    OriginalRequest original_request = 6;
+    
+    // 标准化后的数据
+    NormalizedData normalized_data = 7;
+    
+    // 风险评估（可选，由AI引擎填充）
+    RiskAssessment risk_assessment = 8;
+    
+    // 元数据
+    EventMetadata metadata = 9;
+}
+
+// 事件类型
+enum EventType {
+    EVENT_TYPE_UNSPECIFIED = 0;
+    EVENT_TYPE_HTTP_REQUEST = 1;     // HTTP请求
+    EVENT_TYPE_HTTP_RESPONSE = 2;    // HTTP响应
+    EVENT_TYPE_NETWORK_FLOW = 3;     // 网络流
+    EVENT_TYPE_FILE_ACCESS = 4;      // 文件访问
+    EVENT_TYPE_PROCESS_EVENT = 5;    // 进程事件
+    EVENT_TYPE_DNS_QUERY = 6;        // DNS查询
+    EVENT_TYPE_MULTIMODAL = 7;       // 多模态数据
+}
+
+// 原始请求信息
+message OriginalRequest {
+    // HTTP方法
+    string method = 1;
+    
+    // URI
+    string uri = 2;
+    
+    // 协议版本
+    string protocol = 3;
+    
+    // 请求头（脱敏后）
+    map<string, string> headers = 4;
+    
+    // 请求体（脱敏后，截断）
+    string body = 5;
+    
+    // 源IP
+    string source_ip = 6;
+    
+    // 源端口
+    int32 source_port = 7;
+    
+    // 目标IP
+    string destination_ip = 8;
+    
+    // 目标端口
+    int32 destination_port = 9;
+    
+    // 用户代理
+    string user_agent = 10;
+}
+
+// 标准化数据
+message NormalizedData {
+    // URL路径
+    string path = 1;
+    
+    // 查询参数（脱敏后）
+    map<string, string> query_params = 2;
+    
+    // 内容类型
+    string content_type = 3;
+    
+    // 载荷大小
+    int64 payload_size = 4;
+    
+    // 载荷哈希（SHA-256）
+    string payload_hash = 5;
+    
+    // 关键特征（用于AI分析）
+    repeated string features = 6;
+    
+    // 多模态数据标识
+    repeated ModalityType modalities = 7;
+}
+
+// 风险评估
+message RiskAssessment {
+    // 风险等级（0-100）
+    int32 risk_score = 1;
+    
+    // 威胁类型
+    repeated ThreatType threat_types = 2;
+    
+    // 置信度（0-100）
+    int32 confidence = 3;
+    
+    // AI模型版本
+    string model_version = 4;
+    
+    // 分析时间戳
+    int64 analysis_timestamp = 5;
+}
+
+// 事件元数据
+message EventMetadata {
+    // 链路追踪ID
+    string trace_id = 1;
+    
+    // Span ID
+    string span_id = 2;
+    
+    // 采集节点
+    string collector_node = 3;
+    
+    // 处理延迟（毫秒）
+    int64 processing_latency = 4;
+    
+    // 标签
+    map<string, string> labels = 5;
+}
+
+// 多模态类型
+enum ModalityType {
+    MODALITY_TYPE_UNSPECIFIED = 0;
+    MODALITY_TYPE_TEXT = 1;      // 文本
+    MODALITY_TYPE_IMAGE = 2;     // 图像
+    MODALITY_TYPE_AUDIO = 3;     // 音频
+    MODALITY_TYPE_VIDEO = 4;     // 视频
+    MODALITY_TYPE_CODE = 5;      // 代码
+}
+
+// 威胁类型
+enum ThreatType {
+    THREAT_TYPE_UNSPECIFIED = 0;
+    THREAT_TYPE_SQL_INJECTION = 1;       // SQL注入
+    THREAT_TYPE_XSS = 2;                  // XSS
+    THREAT_TYPE_SSRF = 3;                 // SSRF
+    THREAT_TYPE_COMMAND_INJECTION = 4;   // 命令注入
+    THREAT_TYPE_PATH_TRAVERSAL = 5;      // 路径遍历
+    THREAT_TYPE_DATA_EXFILTRATION = 6;   // 数据外泄
+    THREAT_TYPE_MALWARE = 7;              // 恶意软件
+    THREAT_TYPE_ZERO_DAY = 8;            // 0-Day
+    THREAT_TYPE_AIGC_VIOLATION = 9;      // AIGC违规内容
+    THREAT_TYPE_PROMPT_INJECTION = 10;   // Prompt注入
+}

@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # Blockchain Service
+  blockchain-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: blockchain-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - BLOCKCHAIN_ENABLED=true
+      - FABRIC_CHANNEL=omnitrust-channel
+      - FABRIC_CHAINCODE=evidence
+      - ORG_NAME=Org1
+      - ORG_MSP=Org1MSP
+    volumes:
+      - ./fabric:/app/fabric:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+networks:
+  default:
+    name: omnitrust-network

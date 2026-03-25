@@ -1,0 +1,9 @@
+com\omnitrust\collector\service\DataNormalizerTest.class
+com\omnitrust\collector\service\KafkaProducerServiceTest$2.class
+com\omnitrust\collector\service\grpc\DataServiceGrpcImplTest$TestStreamObserver.class
+com\omnitrust\collector\controller\HealthCheckTest.class
+com\omnitrust\collector\integration\DataCollectorIntegrationTest.class
+com\omnitrust\collector\service\KafkaProducerServiceTest$1.class
+com\omnitrust\collector\performance\PerformanceTest.class
+com\omnitrust\collector\service\grpc\DataServiceGrpcImplTest.class
+com\omnitrust\collector\service\KafkaProducerServiceTest.class

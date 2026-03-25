@@ -1,0 +1,83 @@
+# AI Inference Service Configuration - 使用现有模型 API
+
+server:
+  grpc_port: 9091
+  http_port: 8081
+  max_workers: 10
+
+# 模型配置 - 使用现有模型 API
+models:
+  semantic_waf:
+    name: "semantic-waf"
+    version: "v1.0.0"
+    enabled: true
+    
+    # 选择模型类型: openai, huggingface, local, hybrid
+    type: "hybrid"
+    
+    # OpenAI 配置
+    openai:
+      api_key: "${OPENAI_API_KEY}"
+      model: "gpt-4o-mini"  # 或 "gpt-3.5-turbo" 更便宜
+      api_url: "https://api.openai.com/v1/chat/completions"
+      max_tokens: 100
+      temperature: 0.1
+    
+    # Hugging Face 配置（备选）
+    huggingface:
+      api_key: "${HUGGINGFACE_API_KEY}"
+      model: "facebook/bart-large-mnli"  # 零样本分类模型
+    
+    # 本地模型配置（Ollama）
+    local:
+      api_url: "http://localhost:11434/api/generate"
+      model: "llama3"  # 或 "mistral", "codellama"
+      timeout: 10
+    
+    # 混合模式配置
+    use_cloud_threshold: 0.7  # 本地模型置信度低于此值时调用云端
+
+  anomaly_detection:
+    name: "anomaly-detection"
+    version: "v1.0.0"
+    enabled: true
+    type: "local"
+    
+    local:
+      api_url: "http://localhost:11434/api/generate"
+      model: "llama3"
+      timeout: 10
+
+# 批量推理配置
+batch:
+  enabled: true
+  max_batch_size: 10  # API 调用建议小批量
+  max_wait_time_ms: 100
+  num_workers: 2
+
+# Kafka 配置
+kafka:
+  enabled: true
+  bootstrap_servers: "${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}"
+  topic: "inference-results"
+
+# 性能配置
+performance:
+  use_cache: true  # 启用结果缓存
+  cache_ttl_seconds: 300
+  rate_limit:
+    openai: 100  # RPM
+    huggingface: 1000
+    local: 10000
+
+# 监控配置
+monitoring:
+  prometheus_enabled: true
+  log_level: "INFO"
+
+# 成本控制
+cost_control:
+  enabled: true
+  daily_budget_usd: 10.0
+  alert_threshold_usd: 8.0
+  prefer_local: true  # 优先使用本地模型

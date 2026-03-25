@@ -1,0 +1,85 @@
+spring:
+  application:
+    name: policy-manager
+
+  # 数据源配置 - MySQL
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:policy_db}?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+
+  # Redis 配置
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 20
+          max-idle: 10
+          min-idle: 5
+
+  # 缓存配置
+  cache:
+    type: redis
+    redis:
+      time-to-live: 300000 # 5 分钟
+
+# OPA 配置
+opa:
+  enabled: ${OPA_ENABLED:false}
+  url: ${OPA_URL:http://localhost:8181}
+  policy-package: security
+  sync-timeout: 3000
+
+# 区块链配置
+blockchain:
+  enabled: ${BLOCKCHAIN_ENABLED:false}
+  service-url: ${BLOCKCHAIN_SERVICE_URL:http://localhost:8083}
+
+# 服务配置
+server:
+  port: ${SERVER_PORT:8082}
+
+# Actuator 配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.omnitrust: DEBUG
+    org.springframework.web: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Swagger 配置
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
