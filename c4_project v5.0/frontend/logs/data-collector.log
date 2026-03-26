@@ -1,0 +1,13 @@
+2026-03-24 18:52:30.260 [main] INFO  c.o.c.DataCollectorApplication - Starting DataCollectorApplication using Java 17.0.8 with PID 14188 (D:\table\c4_preject\data-collector\target\data-collector-1.0.0-SNAPSHOT.jar started by q4984 in D:\table\c4_preject\frontend)
+2026-03-24 18:52:30.263 [main] DEBUG c.o.c.DataCollectorApplication - Running with Spring Boot v3.2.3, Spring v6.1.4
+2026-03-24 18:52:30.264 [main] INFO  c.o.c.DataCollectorApplication - No active profile set, falling back to 1 default profile: "default"
+2026-03-24 18:52:31.537 [main] INFO  c.o.collector.config.GrpcConfig - gRPC Server configured on port: 9090
+2026-03-24 18:52:31.549 [main] INFO  c.o.c.config.ReactiveKafkaConfig - Reactive Kafka Producer initialized with bootstrap servers: localhost:9092
+2026-03-24 18:52:32.650 [main] INFO  o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-03-24 18:52:33.303 [main] INFO  n.d.b.g.s.a.GrpcServerFactoryAutoConfiguration - Detected grpc-netty-shaded: Creating ShadedNettyGrpcServerFactory
+2026-03-24 18:52:34.032 [main] INFO  o.s.b.w.e.netty.NettyWebServer - Netty started on port 8085
+2026-03-24 18:52:34.091 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: com.omnitrust.collector.DataService, bean: dataServiceGrpcImpl, class: com.omnitrust.collector.service.grpc.DataServiceGrpcImpl
+2026-03-24 18:52:34.091 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.health.v1.Health, bean: grpcHealthService, class: io.grpc.protobuf.services.HealthServiceImpl
+2026-03-24 18:52:34.092 [main] INFO  n.d.b.g.s.s.AbstractGrpcServerFactory - Registered gRPC service: grpc.reflection.v1alpha.ServerReflection, bean: protoReflectionService, class: io.grpc.protobuf.services.ProtoReflectionService
+2026-03-24 18:52:34.239 [main] INFO  n.d.b.g.s.s.GrpcServerLifecycle - gRPC Server started, listening on address: 0.0.0.0, port: 9090
+2026-03-24 18:52:34.253 [main] INFO  c.o.c.DataCollectorApplication - Started DataCollectorApplication in 4.54 seconds (process running for 5.087)
