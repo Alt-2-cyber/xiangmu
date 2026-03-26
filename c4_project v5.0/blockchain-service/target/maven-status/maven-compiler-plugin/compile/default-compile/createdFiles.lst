@@ -1,0 +1,13 @@
+com\omnitrust\blockchain\model\EvidenceView$EvidenceViewBuilder.class
+com\omnitrust\blockchain\BlockchainServiceApplication.class
+com\omnitrust\blockchain\model\Evidence$EvidenceBuilder.class
+com\omnitrust\blockchain\common\ApiResponse.class
+com\omnitrust\blockchain\service\BlockchainService.class
+com\omnitrust\blockchain\controller\BlockchainController.class
+com\omnitrust\blockchain\model\TransactionResult$TransactionResultBuilder.class
+com\omnitrust\blockchain\model\TransactionStatus.class
+com\omnitrust\blockchain\model\TransactionResult.class
+com\omnitrust\blockchain\model\EvidenceView.class
+com\omnitrust\blockchain\model\EvidenceType.class
+com\omnitrust\blockchain\exception\GlobalExceptionHandler.class
+com\omnitrust\blockchain\model\Evidence.class

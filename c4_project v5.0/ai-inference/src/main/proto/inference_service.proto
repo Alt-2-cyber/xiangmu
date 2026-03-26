@@ -1,0 +1,249 @@
+syntax = "proto3";
+
+package com.omnitrust.inference;
+
+option java_multiple_files = true;
+option java_package = "com.omnitrust.inference.grpc";
+option java_outer_classname = "InferenceServiceProto";
+
+// AI推理服务定义
+service InferenceService {
+    // 单条推理
+    rpc Predict(PredictRequest) returns (PredictReply);
+    
+    // 批量推理
+    rpc PredictBatch(PredictBatchRequest) returns (PredictBatchReply);
+    
+    // 健康检查
+    rpc HealthCheck(HealthCheckRequest) returns (HealthCheckReply);
+    
+    // 获取模型信息
+    rpc GetModelInfo(GetModelInfoRequest) returns (GetModelInfoReply);
+}
+
+// 推理请求
+message PredictRequest {
+    // 请求ID
+    string request_id = 1;
+    
+    // 推理类型
+    InferenceType inference_type = 2;
+    
+    // 输入数据
+    oneof input {
+        // 文本输入（用于语义WAF）
+        TextInput text_input = 3;
+        
+        // 特征向量输入（用于异常检测）
+        FeatureInput feature_input = 4;
+    }
+    
+    // 元数据
+    map<string, string> metadata = 5;
+    
+    // 时间戳
+    int64 timestamp = 6;
+}
+
+// 文本输入
+message TextInput {
+    // HTTP方法
+    string method = 1;
+    
+    // URI
+    string uri = 2;
+    
+    // 请求头（JSON格式）
+    string headers = 3;
+    
+    // 请求体
+    string body = 4;
+    
+    // 完整请求（用于模型推理）
+    string full_request = 5;
+}
+
+// 特征向量输入
+message FeatureInput {
+    // 特征向量
+    repeated float features = 1;
+    
+    // 特征名称（可选）
+    repeated string feature_names = 2;
+    
+    // 时间窗口大小
+    int32 time_window = 3;
+}
+
+// 推理响应
+message PredictReply {
+    // 请求ID
+    string request_id = 1;
+    
+    // 推理结果
+    InferenceResult result = 2;
+    
+    // 处理时间（毫秒）
+    int64 processing_time_ms = 3;
+    
+    // 模型版本
+    string model_version = 4;
+    
+    // 服务节点
+    string service_node = 5;
+}
+
+// 推理结果
+message InferenceResult {
+    // 标签
+    string label = 1;
+    
+    // 置信度分数 (0-1)
+    float score = 2;
+    
+    // 风险等级
+    RiskLevel risk_level = 3;
+    
+    // 推理原因
+    string reason = 4;
+    
+    // 详细结果（JSON格式）
+    string details = 5;
+    
+    // 异常类型（如果是异常）
+    AnomalyType anomaly_type = 6;
+    
+    // 建议操作
+    string suggested_action = 7;
+}
+
+// 批量推理请求
+message PredictBatchRequest {
+    repeated PredictRequest requests = 1;
+}
+
+// 批量推理响应
+message PredictBatchReply {
+    repeated PredictReply replies = 1;
+    
+    // 批量处理统计
+    BatchStatistics statistics = 2;
+}
+
+// 批量处理统计
+message BatchStatistics {
+    int32 total_count = 1;
+    int32 success_count = 2;
+    int32 failure_count = 3;
+    int64 total_processing_time_ms = 4;
+    float avg_processing_time_ms = 5;
+}
+
+// 健康检查请求
+message HealthCheckRequest {
+    // 检查类型
+    HealthCheckType check_type = 1;
+}
+
+// 健康检查响应
+message HealthCheckReply {
+    // 状态
+    HealthStatus status = 1;
+    
+    // 模型状态
+    repeated ModelStatus model_statuses = 2;
+    
+    // 消息
+    string message = 3;
+}
+
+// 模型状态
+message ModelStatus {
+    string model_name = 1;
+    string model_version = 2;
+    bool is_loaded = 3;
+    int64 load_time_ms = 4;
+    int64 inference_count = 5;
+    float avg_latency_ms = 6;
+}
+
+// 获取模型信息请求
+message GetModelInfoRequest {
+    string model_name = 1;
+}
+
+// 获取模型信息响应
+message GetModelInfoReply {
+    string model_name = 1;
+    string model_version = 2;
+    string model_type = 3;
+    int64 model_size_bytes = 4;
+    int64 load_time_ms = 5;
+    map<string, string> model_metadata = 6;
+    ModelPerformanceMetrics metrics = 7;
+}
+
+// 模型性能指标
+message ModelPerformanceMetrics {
+    int64 total_inferences = 1;
+    float avg_latency_ms = 2;
+    float p50_latency_ms = 3;
+    float p95_latency_ms = 4;
+    float p99_latency_ms = 5;
+    float throughput_qps = 6;
+    float accuracy = 7;
+    float precision = 8;
+    float recall = 9;
+    float f1_score = 10;
+}
+
+// 推理类型枚举
+enum InferenceType {
+    INFERENCE_TYPE_UNSPECIFIED = 0;
+    INFERENCE_TYPE_SEMANTIC_WAF = 1;      // 语义WAF
+    INFERENCE_TYPE_ANOMALY_DETECTION = 2;  // 异常检测
+    INFERENCE_TYPE_COMBINED = 3;           // 组合推理
+}
+
+// 风险等级枚举
+enum RiskLevel {
+    RISK_LEVEL_UNSPECIFIED = 0;
+    RISK_LEVEL_SAFE = 1;        // 安全
+    RISK_LEVEL_LOW = 2;         // 低风险
+    RISK_LEVEL_MEDIUM = 3;      // 中风险
+    RISK_LEVEL_HIGH = 4;        // 高风险
+    RISK_LEVEL_CRITICAL = 5;    // 严重风险
+}
+
+// 异常类型枚举
+enum AnomalyType {
+    ANOMALY_TYPE_UNSPECIFIED = 0;
+    ANOMALY_TYPE_SQL_INJECTION = 1;      // SQL注入
+    ANOMALY_TYPE_XSS = 2;                // XSS攻击
+    ANOMALY_TYPE_PATH_TRAVERSAL = 3;     // 路径遍历
+    ANOMALY_TYPE_COMMAND_INJECTION = 4;  // 命令注入
+    ANOMALY_TYPE_SSRF = 5;               // SSRF攻击
+    ANOMALY_TYPE_RCE = 6;                // 远程代码执行
+    ANOMALY_TYPE_DATA_EXFILTRATION = 7;  // 数据泄露
+    ANOMALY_TYPE_BRUTE_FORCE = 8;        // 暴力破解
+    ANOMALY_TYPE_RATE_ABUSE = 9;         // 频率滥用
+    ANOMALY_TYPE_ZERO_DAY = 10;          // 0-Day攻击
+    ANOMALY_TYPE_BEHAVIORAL = 11;        // 行为异常
+}
+
+// 健康检查类型枚举
+enum HealthCheckType {
+    HEALTH_CHECK_TYPE_UNSPECIFIED = 0;
+    HEALTH_CHECK_TYPE_BASIC = 1;      // 基础检查
+    HEALTH_CHECK_TYPE_MODEL = 2;      // 模型检查
+    HEALTH_CHECK_TYPE_PERFORMANCE = 3; // 性能检查
+    HEALTH_CHECK_TYPE_FULL = 4;       // 完整检查
+}
+
+// 健康状态枚举
+enum HealthStatus {
+    HEALTH_STATUS_UNSPECIFIED = 0;
+    HEALTH_STATUS_HEALTHY = 1;        // 健康
+    HEALTH_STATUS_DEGRADED = 2;       // 降级
+    HEALTH_STATUS_UNHEALTHY = 3;      // 不健康
+}

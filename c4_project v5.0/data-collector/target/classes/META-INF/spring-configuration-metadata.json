@@ -1,0 +1,112 @@
+{
+  "groups": [
+    {
+      "name": "collector",
+      "type": "com.omnitrust.collector.config.CollectorProperties",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties"
+    },
+    {
+      "name": "collector.kafka",
+      "type": "com.omnitrust.collector.config.CollectorProperties$KafkaConfig",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties",
+      "sourceMethod": "getKafka()"
+    },
+    {
+      "name": "collector.performance",
+      "type": "com.omnitrust.collector.config.CollectorProperties$PerformanceConfig",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties",
+      "sourceMethod": "getPerformance()"
+    },
+    {
+      "name": "collector.sensitive",
+      "type": "com.omnitrust.collector.config.CollectorProperties$SensitiveConfig",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties",
+      "sourceMethod": "getSensitive()"
+    }
+  ],
+  "properties": [
+    {
+      "name": "collector.kafka.batch-interval-ms",
+      "type": "java.lang.Long",
+      "description": "批量发送间隔（毫秒）",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$KafkaConfig",
+      "defaultValue": 100
+    },
+    {
+      "name": "collector.kafka.batch-size",
+      "type": "java.lang.Integer",
+      "description": "批量发送大小",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$KafkaConfig",
+      "defaultValue": 100
+    },
+    {
+      "name": "collector.kafka.raw-events-topic",
+      "type": "java.lang.String",
+      "description": "原始事件主题",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$KafkaConfig",
+      "defaultValue": "raw-events"
+    },
+    {
+      "name": "collector.kafka.send-timeout-ms",
+      "type": "java.lang.Long",
+      "description": "发送超时（毫秒）",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$KafkaConfig",
+      "defaultValue": 5000
+    },
+    {
+      "name": "collector.performance.max-concurrency",
+      "type": "java.lang.Integer",
+      "description": "最大并发处理数",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$PerformanceConfig",
+      "defaultValue": 10000
+    },
+    {
+      "name": "collector.performance.processing-timeout-ms",
+      "type": "java.lang.Long",
+      "description": "处理超时（毫秒）",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$PerformanceConfig",
+      "defaultValue": 1000
+    },
+    {
+      "name": "collector.performance.queue-capacity",
+      "type": "java.lang.Integer",
+      "description": "队列容量",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$PerformanceConfig",
+      "defaultValue": 50000
+    },
+    {
+      "name": "collector.sensitive.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用脱敏",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$SensitiveConfig",
+      "defaultValue": true
+    },
+    {
+      "name": "collector.sensitive.mask-char",
+      "type": "java.lang.String",
+      "description": "脱敏替换字符",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$SensitiveConfig",
+      "defaultValue": "******"
+    },
+    {
+      "name": "collector.sensitive.max-body-length",
+      "type": "java.lang.Integer",
+      "description": "请求体最大保留长度",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$SensitiveConfig",
+      "defaultValue": 4096
+    },
+    {
+      "name": "collector.sensitive.sensitive-headers",
+      "type": "java.util.List<java.lang.String>",
+      "description": "敏感请求头列表",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$SensitiveConfig"
+    },
+    {
+      "name": "collector.sensitive.sensitive-params",
+      "type": "java.util.List<java.lang.String>",
+      "description": "敏感参数列表",
+      "sourceType": "com.omnitrust.collector.config.CollectorProperties$SensitiveConfig"
+    }
+  ],
+  "hints": []
+}
